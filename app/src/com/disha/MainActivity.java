@@ -4,6 +4,7 @@ import com.disha.backup.AutoBackup;
 import com.disha.backup.Backup;
 import com.disha.backup.CsvExport;
 import com.disha.bike.BikeFrames;
+import com.disha.bike.BikePhoto;
 import com.disha.bike.BikeService;
 import com.disha.bike.TvsProtocol;
 import com.disha.logs.LogFileProvider;
@@ -3034,6 +3035,113 @@ public class MainActivity extends Activity {
     // =====================================================================================
 
     private TextView bikeTitle, bikeAddr, bikeBtn, setupSummary;
+
+    // ---------- the bike's photo (Settings, bike card) ----------
+    private static final int REQ_PHOTO = 40;
+    private android.widget.ImageView bikePhotoImg;
+    private LineIcon bikePhotoIcon;
+
+    /**
+     * The picture in the bike card: the rider's photo if they added one, else the bike icon on cobalt.
+     * A camera badge in the corner says it can be changed. Tap: add a photo, or change / remove it.
+     */
+    private FrameLayout bikePhotoTile() {
+        // The tile sits in the top-left of a slightly bigger box, so the badge can hang off its corner.
+        FrameLayout box = new FrameLayout(this);
+        FrameLayout f = new FrameLayout(this);
+        f.setBackground(ripple(round(ACCENT, 20, 0)));
+        f.setClickable(true);
+        View.OnClickListener open = v -> {
+            if (!BikePhoto.exists(this)) { pickBikePhoto(); return; }
+            new Sheet("Bike photo", "Kept in the app, so it stays if you delete it from your gallery.")
+                    .button("Remove", 2, () -> { BikePhoto.remove(this); showBikePhoto(); toast("Photo removed"); })
+                    .button("Change", 1, this::pickBikePhoto)
+                    .show();
+        };
+        f.setOnClickListener(open);
+        box.addView(f, new FrameLayout.LayoutParams(dp(64), dp(64), Gravity.TOP | Gravity.START));
+        bikePhotoIcon = new LineIcon(this, LineIcon.BIKE, ON_ACCENT);
+        f.addView(bikePhotoIcon, new FrameLayout.LayoutParams(dp(32), dp(32), Gravity.CENTER));
+        bikePhotoImg = new android.widget.ImageView(this);
+        bikePhotoImg.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        bikePhotoImg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        // Rounded like the tile: clip the photo to its own rounded outline.
+        bikePhotoImg.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override public void getOutline(View v, android.graphics.Outline o) {
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(20));
+            }
+        });
+        bikePhotoImg.setClipToOutline(true);
+        f.addView(bikePhotoImg, new FrameLayout.LayoutParams(-1, -1));
+        // Camera badge over the tile's bottom-right corner, half outside it, ringed in the card's colour.
+        FrameLayout badge = new FrameLayout(this);
+        badge.setBackground(round(HERO, 99, 0));
+        badge.setPadding(dp(3), dp(3), dp(3), dp(3));
+        badge.setClickable(true);
+        badge.setOnClickListener(open);
+        badge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        FrameLayout dot = new FrameLayout(this);
+        dot.setBackground(round(TEXT, 99, 0));
+        dot.addView(new LineIcon(this, LineIcon.CAMERA, BG), new FrameLayout.LayoutParams(dp(14), dp(14), Gravity.CENTER));
+        badge.addView(dot, new FrameLayout.LayoutParams(-1, -1));
+        box.addView(badge, new FrameLayout.LayoutParams(dp(28), dp(28), Gravity.BOTTOM | Gravity.END));
+        showBikePhoto();
+        return box;
+    }
+
+    /** Loads the saved photo into the tile (off the main thread), or shows the bike icon if there is none. */
+    private void showBikePhoto() {
+        if (bikePhotoImg == null) return;
+        boolean has = BikePhoto.exists(this);
+        ((View) bikePhotoImg.getParent()).setContentDescription(has ? "Bike photo. Tap to change or remove it" : "Add a photo of your bike");
+        if (!has) {
+            bikePhotoImg.setImageDrawable(null);
+            bikePhotoImg.setVisibility(View.GONE);
+            bikePhotoIcon.setVisibility(View.VISIBLE);
+            return;
+        }
+        final int px = dp(64);
+        new Thread(() -> {
+            final android.graphics.Bitmap b = BikePhoto.thumbnail(this, px);
+            h.post(() -> {
+                if (b == null) return;
+                bikePhotoImg.setImageBitmap(b);
+                bikePhotoImg.setVisibility(View.VISIBLE);
+                bikePhotoIcon.setVisibility(View.GONE);
+            });
+        }, "bike-photo").start();
+    }
+
+    /** The system photo picker (no storage permission needed); older phones get the file picker for images. */
+    private void pickBikePhoto() {
+        Intent files = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+        if (Build.VERSION.SDK_INT >= 33) {
+            try {
+                startActivityForResult(new Intent(android.provider.MediaStore.ACTION_PICK_IMAGES), REQ_PHOTO);
+                return;
+            } catch (android.content.ActivityNotFoundException e) {
+                // no photo picker on this phone: the file picker below
+            }
+        }
+        openPicker(files, REQ_PHOTO);
+    }
+
+    private void bikePhotoChosen(android.net.Uri uri) {
+        new Thread(() -> {
+            String err = null;
+            try {
+                BikePhoto.save(this, uri);
+            } catch (Exception | OutOfMemoryError e) {
+                err = e.getMessage();
+                BikeService.log("Bike photo not saved: " + e);
+            }
+            final boolean ok = err == null;
+            h.post(() -> {
+                showBikePhoto();
+                toast(ok ? "Photo saved" : "Couldn't use that photo. Try another one.");
+            });
+        }, "bike-photo-save").start();
+    }
     private LineIcon setupChevron;
     private LinearLayout setupGroup;
     private boolean setupOpenedByUser;
@@ -3052,7 +3160,7 @@ public class MainActivity extends Activity {
         bc.setGravity(Gravity.CENTER_VERTICAL);
         bc.setPadding(dp(16), dp(16), dp(16), dp(16));
         bc.setBackground(round(HERO, 28, HERO_LINE));
-        bc.addView(iconTile(LineIcon.BIKE, 56, 18, ACCENT, ON_ACCENT));
+        bc.addView(bikePhotoTile(), new LinearLayout.LayoutParams(dp(72), dp(72)));
         LinearLayout bt = new LinearLayout(this);
         bt.setOrientation(LinearLayout.VERTICAL);
         bt.setPadding(dp(14), 0, dp(8), 0);
@@ -3968,6 +4076,7 @@ public class MainActivity extends Activity {
         android.net.Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
         if (uri != null && (req == REQ_BACKUP_FILE || req == REQ_BACKUP_ON)) backupFileChosen(uri, req == REQ_BACKUP_ON);
         if (uri != null && req == REQ_RESTORE) restoreChosen(uri);
+        if (uri != null && req == REQ_PHOTO) bikePhotoChosen(uri);
         if (uri != null && req >= REQ_CSV && req <= REQ_CSV + CsvExport.SERVICES) csvChosen(uri, req - REQ_CSV);
         if (req != REQ_BLUETOOTH) return;
         Runnable then = afterBluetooth;
