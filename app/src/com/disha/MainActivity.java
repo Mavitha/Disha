@@ -55,11 +55,17 @@ import java.util.Locale;
 import java.util.Map;
 
 public class MainActivity extends Activity {
-    // ---------- palette: the Raider's teal cluster, at night (dark) or by day (light) ----------
+    // ---------- palette: stone and cobalt, dark (night) or light (day) ----------
     private int BG, BAR, BAR_LINE, HERO, HERO_LINE, TILE, TILE_LINE, PILL, PILL_LINE, SELECTED, LOG_BG,
             ACCENT, ON_ACCENT, TEXT, TEXT2, SUB, MUTED, FAINT, EMPTY, OK, WARN, WARN_BG, ON_WARN, BAD,
             RED_TEXT, RED_BG, RED_LINE, PURPLE, BLUE, SCALE_HI, ARROW_DIM, ON_ACCENT_DIM, RIPPLE,
             TOGGLE_OFF, KNOB_OFF;
+    /**
+     * Cobalt is the one accent: as a fill (with ON_ACCENT on it) for the turn, the main button and the
+     * selected tab, as LINK where it is text, and as GAUGE for gauges and charts. Kept as three names so
+     * a palette whose accent can't be text (a yellow, say) can split them.
+     */
+    private int LINK, GAUGE;
     /** Kept for the scan pop-up's rows. */
     private int SURFACE, SURFACE2, LINE, ACCENT_DARK;
     private boolean darkNow;
@@ -67,23 +73,25 @@ public class MainActivity extends Activity {
     private void applyPalette(boolean dark) {
         darkNow = dark;
         if (dark) {
-            BG = 0xFF061012; BAR = 0xFF0A1617; BAR_LINE = 0xFF142627; HERO = 0xFF0D2224; HERO_LINE = 0xFF1C3533;
-            TILE = 0xFF0C1A1C; TILE_LINE = 0xFF16292A; PILL = 0xFF10201F; PILL_LINE = 0xFF1F3A38;
-            SELECTED = 0xFF0E3B39; LOG_BG = 0xFF040B0C; ACCENT = 0xFF2DD4C4; ON_ACCENT = 0xFF04201F;
-            TEXT = 0xFFEAF5F6; TEXT2 = 0xFFCFE3E4; SUB = 0xFFA9C2C4; MUTED = 0xFF8FA9AC; FAINT = 0xFF5F7A7D;
-            EMPTY = 0xFF1A2E30; OK = 0xFF3BE39E; WARN = 0xFFFFB547; WARN_BG = 0xFF2A2110; ON_WARN = 0xFF2A1A00;
-            BAD = 0xFFFF6B6B; RED_TEXT = 0xFFFF9B9B; RED_BG = 0xFF1A1213; RED_LINE = 0xFF3A2A2A;
-            PURPLE = 0xFFA78BFA; BLUE = 0xFF7CC4FF; SCALE_HI = 0xFFB98A3A; ARROW_DIM = 0x33FFFFFF;
-            ON_ACCENT_DIM = 0x5504201F; RIPPLE = 0x33FFFFFF; TOGGLE_OFF = 0xFF2A3B3D; KNOB_OFF = 0xFFB8C7C9;
+            BG = 0xFF131416; BAR = 0xF21D1F23; BAR_LINE = 0xFF2B2E33; HERO = 0xFF1D1F23; HERO_LINE = 0xFF2B2E33;
+            TILE = 0xFF181A1D; TILE_LINE = 0xFF26292E; PILL = 0xFF26292E; PILL_LINE = 0xFF34383E;
+            SELECTED = 0xFF26292E; LOG_BG = 0xFF0C0D0F; ACCENT = 0xFF7C9CFF; ON_ACCENT = 0xFF0B1330;
+            TEXT = 0xFFF1F2F4; TEXT2 = 0xFFD6D9DE; SUB = 0xFFAEB3BB; MUTED = 0xFF9AA0A9; FAINT = 0xFF6E747D;
+            EMPTY = 0xFF2B2E33; OK = 0xFF6BCB8B; WARN = 0xFFF2B44B; WARN_BG = 0xFF3A2E1A; ON_WARN = 0xFF2A1E00;
+            BAD = 0xFFFF7A6E; RED_TEXT = 0xFFFF9E95; RED_BG = 0xFF261817; RED_LINE = 0xFF402825;
+            PURPLE = 0xFFB59CFF; BLUE = 0xFF5ECFC0; SCALE_HI = 0xFFF2B44B; ARROW_DIM = 0x33FFFFFF;
+            ON_ACCENT_DIM = 0x550B1330; RIPPLE = 0x33FFFFFF; TOGGLE_OFF = 0xFF26292E; KNOB_OFF = 0xFF9AA0A9;
+            LINK = 0xFF7C9CFF; GAUGE = 0xFF7C9CFF;
         } else {
-            BG = 0xFFF3F7F7; BAR = 0xFFFFFFFF; BAR_LINE = 0xFFDCE6E7; HERO = 0xFFFFFFFF; HERO_LINE = 0xFFD5E2E3;
-            TILE = 0xFFFFFFFF; TILE_LINE = 0xFFE1EAEB; PILL = 0xFFEAF1F1; PILL_LINE = 0xFFD3E0E1;
-            SELECTED = 0xFFD3EFEC; LOG_BG = 0xFFFFFFFF; ACCENT = 0xFF0A7D73; ON_ACCENT = 0xFFFFFFFF;
-            TEXT = 0xFF0B1F22; TEXT2 = 0xFF24393C; SUB = 0xFF44595C; MUTED = 0xFF5B7275; FAINT = 0xFF6F8588;
-            EMPTY = 0xFFDCE7E8; OK = 0xFF0E8F57; WARN = 0xFFA15C00; WARN_BG = 0xFFFFF0D9; ON_WARN = 0xFFFFFFFF;
-            BAD = 0xFFC93636; RED_TEXT = 0xFFB3261E; RED_BG = 0xFFFDECEC; RED_LINE = 0xFFF1C7C7;
-            PURPLE = 0xFF6B4FC8; BLUE = 0xFF1F6FB2; SCALE_HI = 0xFFA15C00; ARROW_DIM = 0x22000000;
-            ON_ACCENT_DIM = 0x66FFFFFF; RIPPLE = 0x22000000; TOGGLE_OFF = 0xFFC9D6D8; KNOB_OFF = 0xFFFFFFFF;
+            BG = 0xFFF2F1EE; BAR = 0xF5FFFFFF; BAR_LINE = 0xFFDDDAD4; HERO = 0xFFFFFFFF; HERO_LINE = 0xFFDDDAD4;
+            TILE = 0xFFFFFFFF; TILE_LINE = 0xFFE6E3DE; PILL = 0xFFE8E6E1; PILL_LINE = 0xFFD0CCC5;
+            SELECTED = 0xFFE8E6E1; LOG_BG = 0xFFFFFFFF; ACCENT = 0xFF2F55D4; ON_ACCENT = 0xFFFFFFFF;
+            TEXT = 0xFF17181B; TEXT2 = 0xFF2A2C30; SUB = 0xFF555A62; MUTED = 0xFF5A5F67; FAINT = 0xFF7C8088;
+            EMPTY = 0xFFE2DFD9; OK = 0xFF1E7F4A; WARN = 0xFF975800; WARN_BG = 0xFFF8ECD6; ON_WARN = 0xFFFFFFFF;
+            BAD = 0xFFC2362C; RED_TEXT = 0xFFB3261E; RED_BG = 0xFFFBEDEB; RED_LINE = 0xFFF0CBC6;
+            PURPLE = 0xFF6B4FC8; BLUE = 0xFF0E7C72; SCALE_HI = 0xFF975800; ARROW_DIM = 0x22000000;
+            ON_ACCENT_DIM = 0x66FFFFFF; RIPPLE = 0x22000000; TOGGLE_OFF = 0xFFE8E6E1; KNOB_OFF = 0xFF5A5F67;
+            LINK = 0xFF2F55D4; GAUGE = 0xFF2F55D4;
         }
         SURFACE = TILE; SURFACE2 = PILL; LINE = HERO_LINE; ACCENT_DARK = SELECTED;
     }
@@ -139,18 +147,18 @@ public class MainActivity extends Activity {
         BikeService.initLog(this);
         applyPalette(wantDark());
         getWindow().setStatusBarColor(BG);
-        getWindow().setNavigationBarColor(BAR);
+        getWindow().setNavigationBarColor(BG);
         getWindow().getDecorView().setBackgroundColor(BG);
         if (!darkNow) getWindow().getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         SharedPreferences p = BikeService.prefs(this);
 
-        LinearLayout outer = new LinearLayout(this);
-        outer.setOrientation(LinearLayout.VERTICAL);
+        // The pages fill the screen and the bar floats over their bottom edge.
+        FrameLayout outer = new FrameLayout(this);
         outer.setBackgroundColor(BG);
 
         FrameLayout content = new FrameLayout(this);
-        outer.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
+        outer.addView(content, new FrameLayout.LayoutParams(-1, -1));
 
         buildHome(tabPage(content, true));
         // Same order as the TAB_ numbers: the bar's tabs first, then the pages opened from them.
@@ -236,7 +244,7 @@ public class MainActivity extends Activity {
     private LinearLayout tabPage(FrameLayout content, boolean scroll) {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(dp(20), dp(22), dp(20), dp(16));
+        col.setPadding(dp(16), dp(20), dp(16), dp(NAV_SPACE));
         View page = col;
         if (scroll) {
             ScrollView sv = new ScrollView(this);
@@ -272,56 +280,60 @@ public class MainActivity extends Activity {
         else super.onBackPressed();
     }
 
-    private void buildNavBar(LinearLayout outer) {
-        View line = new View(this);
-        line.setBackgroundColor(BAR_LINE);
-        outer.addView(line, new LinearLayout.LayoutParams(-1, dp(1)));
+    /** Room left under each page's last card, so the floating bar never covers it (bar 64 + gaps). */
+    static final int NAV_SPACE = 104;
+
+    /** The bottom bar: a floating pill. The open tab is a cobalt pill with its name, the others just icons. */
+    private void buildNavBar(FrameLayout outer) {
         LinearLayout bar = hbox();
-        bar.setBackgroundColor(BAR);
-        bar.setPadding(dp(8), dp(8), dp(8), dp(12));
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setBackground(round(BAR, 32, BAR_LINE));
+        bar.setElevation(dp(6));
+        bar.setPadding(dp(8), 0, dp(8), 0);
         String[] names = {"Home", "Rides", "Analytics", "Records", "Settings"};
-        int[] icons = {LineIcon.HOME, LineIcon.BIKE, LineIcon.TREND_UP, LineIcon.RECORDS, LineIcon.SETTINGS};
+        int[] icons = {LineIcon.HOME, LineIcon.BIKE, LineIcon.CHART, LineIcon.RECORDS, LineIcon.SETTINGS};
         for (int i = 0; i < names.length; i++) {
             final int t = i;
             NavItem item = new NavItem(bar, names[i], icons[i]);
             item.root.setOnClickListener(v -> showTab(t));
             navItems.add(item);
         }
-        outer.addView(bar, new LinearLayout.LayoutParams(-1, -2));
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, dp(64), Gravity.BOTTOM);
+        lp.setMargins(dp(16), 0, dp(16), dp(16));
+        outer.addView(bar, lp);
     }
 
-    /** A bar entry: icon in a pill (filled when selected) with its name underneath. */
+    /** A bar entry. Selected: icon and name in a cobalt pill, sized to fit. Otherwise: the icon alone. */
     private final class NavItem {
-        final LinearLayout root;
-        final FrameLayout pill;
+        final FrameLayout root;
+        final LinearLayout pill;
         final LineIcon icon;
         final TextView name;
 
         NavItem(LinearLayout bar, String text, int kind) {
-            root = new LinearLayout(MainActivity.this);
-            root.setOrientation(LinearLayout.VERTICAL);
-            root.setGravity(Gravity.CENTER_HORIZONTAL);
+            root = new FrameLayout(MainActivity.this);
             root.setClickable(true);
             root.setContentDescription(text);
-            pill = new FrameLayout(MainActivity.this);
-            icon = new LineIcon(MainActivity.this, kind, MUTED);
-            pill.addView(icon, new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER));
-            LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(dp(60), dp(32));
-            pl.setMargins(0, dp(4), 0, 0);
-            root.addView(pill, pl);
-            name = text(text, 12, MUTED, body(500));
-            name.setPadding(0, dp(4), 0, 0);
-            name.setGravity(Gravity.CENTER_HORIZONTAL);
+            pill = hbox();
+            pill.setGravity(Gravity.CENTER);
+            pill.setPadding(dp(14), 0, dp(16), 0);
+            icon = new LineIcon(MainActivity.this, kind, SUB);
+            pill.addView(icon, new LinearLayout.LayoutParams(dp(22), dp(22)));
+            name = text(text, 14, ON_ACCENT, body(600));
+            name.setPadding(dp(8), 0, 0, 0);
             name.setSingleLine(true);
-            root.addView(name, new LinearLayout.LayoutParams(-1, -2));
-            bar.addView(root, new LinearLayout.LayoutParams(0, -2, 1));
+            pill.addView(name);
+            root.addView(pill, new FrameLayout.LayoutParams(-2, dp(48), Gravity.CENTER));
+            bar.addView(root, new LinearLayout.LayoutParams(0, -1, 1));
         }
 
         void set(boolean on) {
-            pill.setBackground(on ? round(SELECTED, 99, 0) : null);
-            icon.setColor(on ? ACCENT : MUTED);
-            name.setTextColor(on ? TEXT : MUTED);
-            name.setTypeface(body(on ? 600 : 500));
+            pill.setBackground(on ? ripple(round(ACCENT, 24, 0)) : null);
+            pill.setPadding(on ? dp(14) : dp(13), 0, on ? dp(16) : dp(13), 0);
+            icon.setColor(on ? ON_ACCENT : SUB);
+            name.setVisibility(on ? View.VISIBLE : View.GONE);
+            root.setLayoutParams(on ? new LinearLayout.LayoutParams(-2, -1) : new LinearLayout.LayoutParams(0, -1, 1));
+            root.setSelected(on);
         }
     }
 
@@ -341,19 +353,18 @@ public class MainActivity extends Activity {
     private boolean blink;
 
     private void buildHome(LinearLayout root) {
-        // DISHA + connection pill
+        // Disha + connection pill + power button
         LinearLayout top = hbox();
         top.setGravity(Gravity.CENTER_VERTICAL);
-        TextView brand = text("DISHA", 15, ACCENT, display(700));
-        brand.setLetterSpacing(0.32f);
+        TextView brand = text("Disha", 22, TEXT, display(700));
         top.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
         LinearLayout pill = hbox();
         pill.setGravity(Gravity.CENTER_VERTICAL);
-        pill.setPadding(dp(10), dp(7), dp(12), dp(7));
-        pill.setBackground(round(PILL, 99, HERO_LINE));
+        pill.setPadding(dp(12), dp(9), dp(14), dp(9));
+        pill.setBackground(round(TILE, 99, 0));
         pillDot = new View(this);
         pill.addView(pillDot, new LinearLayout.LayoutParams(dp(8), dp(8)));
-        pillText = text("", 12, TEXT2, body(500));
+        pillText = text("", 13, SUB, body(500));
         pillText.setPadding(dp(8), 0, 0, 0);
         pill.addView(pillText);
         top.addView(pill);
@@ -368,15 +379,15 @@ public class MainActivity extends Activity {
             else if (s != null && s.isActive()) disconnect();
             else connect();
         });
-        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(dp(38), dp(38));
-        pl.setMargins(dp(10), 0, 0, 0);
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(dp(44), dp(44));
+        pl.setMargins(dp(8), 0, 0, 0);
         top.addView(powerBtn, pl);
         root.addView(top);
 
-        statusSub = text("", 13, MUTED, body(400));
-        statusSub.setPadding(0, dp(20), 0, dp(2));
+        statusSub = text("", 14, SUB, body(400));
+        statusSub.setPadding(0, dp(18), 0, dp(2));
         root.addView(statusSub);
-        statusTitle = text("", 28, TEXT, display(600));
+        statusTitle = text("", 26, TEXT, display(700));
         root.addView(statusTitle);
 
         // Shown only while something in Settings > Setup still needs fixing.
@@ -400,10 +411,10 @@ public class MainActivity extends Activity {
         ((LinearLayout) setupCard).addView(new LineIcon(this, LineIcon.CHEVRON, WARN), new LinearLayout.LayoutParams(dp(18), dp(18)));
         root.addView(setupCard, marginTop(-1, -2, 16));
 
-        // Navigation card
+        // The main card: the next turn, then gear, speed and ride mode. Tap it to open Google Maps.
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(20), dp(20), dp(20), dp(20));
+        card.setPadding(dp(20), dp(20), dp(20), dp(16));
         card.setBackground(ripple(round(HERO, 28, HERO_LINE)));
         card.setClickable(true);
         card.setContentDescription("Open Google Maps");
@@ -412,36 +423,63 @@ public class MainActivity extends Activity {
         row.setGravity(Gravity.CENTER_VERTICAL);
         arrowTile = new FrameLayout(this);
         arrow = new ArrowView(this);
-        int pad = dp(16);
+        int pad = dp(14);
         arrowTile.setPadding(pad, pad, pad, pad);
         arrowTile.addView(arrow, new FrameLayout.LayoutParams(-1, -1));
-        row.addView(arrowTile, new LinearLayout.LayoutParams(dp(104), dp(104)));
+        row.addView(arrowTile, new LinearLayout.LayoutParams(dp(88), dp(88)));
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(dp(18), 0, 0, 0);
-        distView = text("", 52, TEXT, display(700));
+        distView = text("", 56, TEXT, display(600));
         distView.setIncludeFontPadding(false);
         distView.setLetterSpacing(-0.02f);
         col.addView(distView);
         instrView = text("", 18, TEXT, body(600));
         instrView.setPadding(0, dp(6), 0, 0);
         col.addView(instrView);
-        roadView = text("", 14, SUB, body(400));
-        roadView.setMaxLines(2);
+        roadView = text("", 15, SUB, body(400));
+        roadView.setMaxLines(3);
+        roadView.setEllipsize(android.text.TextUtils.TruncateAt.END);
         col.addView(roadView);
         row.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
         card.addView(row);
-        View div = new View(this);
-        div.setBackgroundColor(HERO_LINE);
-        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, dp(1));
-        dl.setMargins(0, dp(18), 0, dp(16));
-        card.addView(div, dl);
-        LinearLayout stats = hbox();
-        timeLeftView = stat(stats, "TIME LEFT", 19);
-        distLeftView = stat(stats, "DISTANCE", 19);
-        etaView = stat(stats, "ARRIVE", 19);
-        card.addView(stats);
+
+        LinearLayout dash = hbox();
+        dash.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout gearCol = new LinearLayout(this);
+        gearCol.setOrientation(LinearLayout.VERTICAL);
+        gearCol.addView(caps("GEAR"));
+        gearText = text("--", 40, TEXT, display(600));
+        gearText.setIncludeFontPadding(false);
+        gearText.setGravity(Gravity.CENTER_VERTICAL);
+        gearCol.addView(gearText, marginTop(-2, dp(48), 6));
+        gearNote = text("", 12, SUB, body(400));
+        gearCol.addView(gearNote, marginTop(-2, -2, 4));
+        dash.addView(gearCol, new LinearLayout.LayoutParams(0, -2, 1));
+        dash.addView(buildSpeed(), new LinearLayout.LayoutParams(dp(180), dp(180)));
+        LinearLayout modeCol = new LinearLayout(this);
+        modeCol.setOrientation(LinearLayout.VERTICAL);
+        modeCol.setGravity(Gravity.END);
+        modeCol.addView(caps("MODE"));
+        modeText = text("--", 24, TEXT, display(700));
+        modeText.setIncludeFontPadding(false);
+        modeText.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+        modeCol.addView(modeText, marginTop(-2, dp(48), 6));
+        modeNote = text("", 12, SUB, body(400));
+        modeNote.setGravity(Gravity.END);
+        modeCol.addView(modeNote, marginTop(-2, -2, 4));
+        dash.addView(modeCol, new LinearLayout.LayoutParams(0, -2, 1));
+        card.addView(dash, marginTop(-1, -2, 12));
         root.addView(card, marginTop(-1, -2, 16));
+
+        // Time left, distance and arrival in one strip
+        LinearLayout trip = hbox();
+        trip.setPadding(dp(16), dp(14), dp(8), dp(14));
+        trip.setBackground(round(TILE, 20, 0));
+        timeLeftView = stat(trip, "TIME LEFT", 19);
+        distLeftView = stat(trip, "DISTANCE", 19);
+        etaView = stat(trip, "ARRIVE", 19);
+        root.addView(trip, marginTop(-1, -2, 12));
 
         // Bike at a glance
         LinearLayout tiles = hbox();
@@ -457,77 +495,96 @@ public class MainActivity extends Activity {
         homeFuelText = text("--", 15, TEXT, display(600));
         homeFuelText.setPadding(0, dp(10), 0, 0);
         fuel.addView(homeFuelText);
-        homeMileage = tileValue(tile(tiles, "MILEAGE", dp(10)), "km/L avg");
-        homeBattery = tileValue(tile(tiles, "BATTERY", dp(10)), "volts");
+        homeMileage = tileValue(tile(tiles, "MILEAGE", dp(8)), "km/L avg");
+        homeBattery = tileValue(tile(tiles, "BATTERY", dp(8)), "volts");
         for (int i = 0; i < tiles.getChildCount(); i++) tiles.getChildAt(i).setClickable(false);
-        root.addView(tiles, marginTop(-1, -2, 16));
+        root.addView(tiles, marginTop(-1, -2, 12));
 
-        LinearLayout gm = hbox();
-        gearText = bigTile(gm, "GEAR", "", 0);
-        gearNote = (TextView) ((LinearLayout) gearText.getParent()).getChildAt(2);
-        modeText = bigTile(gm, "MODE", "", dp(10));
-        modeNote = (TextView) ((LinearLayout) modeText.getParent()).getChildAt(2);
-        root.addView(gm, marginTop(-1, -2, 10));
-
-        buildSpeed(root);
         buildRpm(root);
 
         LinearLayout ot = hbox();
         odoText = bigTile(ot, "ODO", "km", 0);
-        tripBText = bigTile(ot, "TRIP B", "km", dp(10));
-        root.addView(ot, marginTop(-1, -2, 10));
+        tripBText = bigTile(ot, "TRIP B", "km", dp(8));
+        root.addView(ot, marginTop(-1, -2, 12));
         updateBikeTiles();
     }
 
     private TextView gearText, gearNote, modeText, modeNote, odoText, tripBText;
 
     // ---------- live speed ----------
-    private static final int SPEED_SEGS = 24, SPEED_SCALE = 120;
+    private static final int SPEED_SCALE = 120;
     private TextView speedView, speedMax;
-    private final View[] speedSegs = new View[SPEED_SEGS];
+    private SpeedArc speedArc;
     private int maxTodaySaved;     // fastest in today's finished rides (from refreshRides)
 
-    /** Big number and a 24-segment bar rising left to right, like the cluster's rev bar. */
-    private void buildSpeed(LinearLayout root) {
+    /** The speedometer: an arc filling from 0 to 120 km/h around the number, with a tick at today's top speed. */
+    private View buildSpeed() {
+        FrameLayout f = new FrameLayout(this);
+        speedArc = new SpeedArc();
+        f.addView(speedArc, new FrameLayout.LayoutParams(-1, -1));
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setPadding(dp(20), dp(16), dp(20), dp(14));
-        c.setBackground(round(HERO, 28, HERO_LINE));
-        LinearLayout head = hbox();
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(new LineIcon(this, LineIcon.OVERVIEW, MUTED), new LinearLayout.LayoutParams(dp(20), dp(20)));
-        TextView l = caps("SPEED");
-        l.setPadding(dp(10), 0, 0, 0);
-        head.addView(l, new LinearLayout.LayoutParams(0, -2, 1));
-        speedMax = text("", 12, MUTED, body(400));
-        head.addView(speedMax);
-        c.addView(head);
-
-        speedView = text("--", 38, TEXT, display(700));
+        c.setGravity(Gravity.CENTER_HORIZONTAL);
+        speedView = text("--", 60, TEXT, display(600));
         speedView.setIncludeFontPadding(false);
-        speedView.setLetterSpacing(-0.02f);
-        c.addView(speedView, marginTop(-2, -2, 12));
-
-        LinearLayout bar = hbox();
-        bar.setGravity(Gravity.BOTTOM);
-        for (int i = 0; i < SPEED_SEGS; i++) {
-            speedSegs[i] = new View(this);
-            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, dp(14 + Math.round(i * 16f / (SPEED_SEGS - 1))), 1);
-            if (i < SPEED_SEGS - 1) sl.setMargins(0, 0, dp(3), 0);
-            bar.addView(speedSegs[i], sl);
-        }
-        c.addView(bar, marginTop(-1, dp(30), 12));
-
-        LinearLayout scale = hbox();
-        String[] marks = {"0", "30", "60", "90", "120"};
-        for (int i = 0; i < marks.length; i++) {
-            TextView m = text(marks[i], 11, i == marks.length - 1 ? SCALE_HI : FAINT, display(500));
-            m.setGravity(i == 0 ? Gravity.START : i == marks.length - 1 ? Gravity.END : Gravity.CENTER_HORIZONTAL);
-            scale.addView(m, new LinearLayout.LayoutParams(0, -2, 1));
-        }
-        c.addView(scale, marginTop(-1, -2, 6));
-        root.addView(c, marginTop(-1, -2, 16));
+        speedView.setLetterSpacing(-0.03f);
+        c.addView(speedView);
+        c.addView(text("km/h", 13, SUB, body(400)), marginTop(-2, -2, 2));
+        speedMax = text("", 12, SUB, body(400));
+        c.addView(speedMax, marginTop(-2, -2, 4));
+        f.addView(c, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
         updateSpeed();
+        return f;
+    }
+
+    /** A 270° arc: track, the speed so far, the amber zone past the alert, and today's top speed as a tick. */
+    private final class SpeedArc extends View {
+        int kmh = -1, max, warnAt = 100;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.RectF r = new android.graphics.RectF();
+
+        SpeedArc() {
+            super(MainActivity.this);
+            p.setStyle(Paint.Style.STROKE);
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+
+        void set(int kmh, int max, int warnAt) {
+            if (kmh == this.kmh && max == this.max && warnAt == this.warnAt) return;
+            this.kmh = kmh; this.max = max; this.warnAt = warnAt;
+            invalidate();
+        }
+
+        private float sweep(int v) { return 270f * Math.max(0, Math.min(SPEED_SCALE, v)) / SPEED_SCALE; }
+
+        @Override protected void onDraw(Canvas c) {
+            float w = dp(12), s = Math.min(getWidth(), getHeight()) - w - dp(8);
+            float x = (getWidth() - s) / 2, y = (getHeight() - s) / 2;
+            r.set(x, y, x + s, y + s);
+            p.setStrokeWidth(w);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setColor(EMPTY);
+            c.drawArc(r, 135, 270, false, p);
+            if (warnAt < SPEED_SCALE) {   // amber track past the alert speed
+                p.setStrokeCap(Paint.Cap.BUTT);
+                p.setColor(WARN_BG);
+                c.drawArc(r, 135 + sweep(warnAt), 270 - sweep(warnAt), false, p);
+                p.setStrokeCap(Paint.Cap.ROUND);
+            }
+            if (kmh > 0) {
+                p.setColor(kmh >= warnAt ? WARN : GAUGE);
+                c.drawArc(r, 135, Math.max(1, sweep(kmh)), false, p);
+            }
+            if (max > 0) {   // today's top speed: a short line across the arc
+                double a = Math.toRadians(135 + sweep(max));
+                float cx = r.centerX(), cy = r.centerY(), rad = s / 2;
+                p.setStrokeCap(Paint.Cap.ROUND);
+                p.setStrokeWidth(dp(3));
+                p.setColor(TEXT);
+                c.drawLine(cx + (float) Math.cos(a) * (rad - w * 0.9f), cy + (float) Math.sin(a) * (rad - w * 0.9f),
+                        cx + (float) Math.cos(a) * (rad + w * 0.9f), cy + (float) Math.sin(a) * (rad + w * 0.9f), p);
+            }
+        }
     }
 
     /** Refreshed about 3 times a second on Home, as fast as the bike sends its speed. */
@@ -539,32 +596,18 @@ public class MainActivity extends Activity {
         SharedPreferences p = BikeService.prefs(this);
         // Amber zone: from the speed alert when it is on, else 100+ km/h.
         int warnAt = p.getBoolean("speedAlert", false) ? p.getInt("speedLimit", 80) : 100;
-        int lit = kmh <= 0 ? 0 : Math.min(SPEED_SEGS, Math.round(kmh * (float) SPEED_SEGS / SPEED_SCALE));
-        for (int i = 0; i < SPEED_SEGS; i++) {
-            boolean fast = (i + 1) * SPEED_SCALE / (float) SPEED_SEGS > warnAt;
-            int color = i < lit ? (fast ? WARN : ACCENT) : (fast ? WARN_BG : EMPTY);
-            speedSegs[i].setBackground(round(color, 3, 0));
-        }
+        RideTracker.Ride r = BikeService.currentRide;
+        int max = Math.max(maxTodaySaved, r != null ? r.maxKmh : 0);
+        speedArc.set(kmh, max, warnAt);
         if (kmh < 0) {
             speedView.setText("--");
             speedView.setTextColor(MUTED);
         } else {
-            String n = String.valueOf(kmh);
-            SpannableString sp = new SpannableString(n + " km/h");
-            sp.setSpan(new AbsoluteSizeSpan(18, true), n.length(), sp.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            sp.setSpan(new ForegroundColorSpan(MUTED), n.length(), sp.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            speedView.setText(sp);
+            speedView.setText(String.valueOf(kmh));
             speedView.setTextColor(kmh >= warnAt ? WARN : TEXT);
         }
-        RideTracker.Ride r = BikeService.currentRide;
-        int max = Math.max(maxTodaySaved, r != null ? r.maxKmh : 0);
-        if (max <= 0) speedMax.setText("");
-        else {
-            String v = String.valueOf(max);
-            SpannableString sp = new SpannableString("Max today " + v + " km/h");
-            sp.setSpan(new ForegroundColorSpan(TEXT), 10, 10 + v.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            speedMax.setText(sp);
-        }
+        speedView.setContentDescription(kmh < 0 ? "Speed: no data" : "Speed " + kmh + " kilometres an hour");
+        speedMax.setText(max <= 0 ? "" : "max " + max);
     }
 
     // ---------- engine RPM (0x10 bytes 16-17) ----------
@@ -572,34 +615,27 @@ public class MainActivity extends Activity {
     private TextView rpmView;
     private final View[] rpmSegs = new View[RPM_SEGS];
 
+    /** One strip: the revs as a number and as 20 segments, amber past the alert level. */
     private void buildRpm(LinearLayout root) {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setPadding(dp(20), dp(16), dp(20), dp(14));
-        c.setBackground(round(HERO, 28, HERO_LINE));
-        c.addView(caps("ENGINE RPM"));
-        rpmView = text("--", 38, TEXT, display(700));
-        rpmView.setIncludeFontPadding(false);
-        rpmView.setLetterSpacing(-0.02f);
-        c.addView(rpmView, marginTop(-2, -2, 12));
+        c.setPadding(dp(16), dp(14), dp(16), dp(16));
+        c.setBackground(round(TILE, 18, 0));
+        LinearLayout head = hbox();
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(caps("ENGINE RPM"), new LinearLayout.LayoutParams(0, -2, 1));
+        rpmView = text("--", 17, TEXT, display(600));
+        head.addView(rpmView);
+        c.addView(head);
         LinearLayout bar = hbox();
-        bar.setGravity(Gravity.BOTTOM);
         for (int i = 0; i < RPM_SEGS; i++) {
             rpmSegs[i] = new View(this);
-            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, dp(14 + Math.round(i * 16f / (RPM_SEGS - 1))), 1);
+            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, -1, 1);
             if (i < RPM_SEGS - 1) sl.setMargins(0, 0, dp(3), 0);
             bar.addView(rpmSegs[i], sl);
         }
-        c.addView(bar, marginTop(-1, dp(30), 12));
-        LinearLayout scale = hbox();
-        String[] marks = {"0", "2.5k", "5k", "7.5k", "10k"};
-        for (int i = 0; i < marks.length; i++) {
-            TextView m = text(marks[i], 11, i == marks.length - 1 ? SCALE_HI : FAINT, display(500));
-            m.setGravity(i == 0 ? Gravity.START : i == marks.length - 1 ? Gravity.END : Gravity.CENTER_HORIZONTAL);
-            scale.addView(m, new LinearLayout.LayoutParams(0, -2, 1));
-        }
-        c.addView(scale, marginTop(-1, -2, 6));
-        root.addView(c, marginTop(-1, -2, 16));
+        c.addView(bar, marginTop(-1, dp(14), 12));
+        root.addView(c, marginTop(-1, -2, 12));
         updateRpm();
     }
 
@@ -612,12 +648,12 @@ public class MainActivity extends Activity {
         int lit = rpm <= 0 ? 0 : Math.min(RPM_SEGS, Math.round(rpm * (float) RPM_SEGS / RPM_SCALE));
         for (int i = 0; i < RPM_SEGS; i++) {
             boolean high = (i + 1) * RPM_SCALE / (float) RPM_SEGS > warnAt;
-            rpmSegs[i].setBackground(round(i < lit ? (high ? WARN : ACCENT) : (high ? WARN_BG : EMPTY), 3, 0));
+            rpmSegs[i].setBackground(round(i < lit ? (high ? WARN : GAUGE) : (high ? WARN_BG : EMPTY), 3, 0));
         }
         if (rpm < 0) { rpmView.setText("--"); rpmView.setTextColor(MUTED); return; }
         String n = String.format(Locale.ROOT, "%,d", rpm);
         SpannableString sp = new SpannableString(n + " rpm");
-        sp.setSpan(new AbsoluteSizeSpan(18, true), n.length(), sp.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sp.setSpan(new AbsoluteSizeSpan(13, true), n.length(), sp.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         sp.setSpan(new ForegroundColorSpan(MUTED), n.length(), sp.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         rpmView.setText(sp);
         rpmView.setTextColor(rpm >= warnAt ? WARN : TEXT);
@@ -642,7 +678,7 @@ public class MainActivity extends Activity {
         LinearLayout t = new LinearLayout(this);
         t.setOrientation(LinearLayout.VERTICAL);
         t.setPadding(dp(14), dp(14), dp(14), dp(14));
-        t.setBackground(ripple(round(TILE, 20, TILE_LINE)));
+        t.setBackground(ripple(round(TILE, 18, 0)));
         t.setClickable(true);
         t.addView(caps(label));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1);
@@ -719,22 +755,22 @@ public class MainActivity extends Activity {
     private void updateHero() {
         TvsProtocol.Nav n = MapsListener.current;
         if (n == null) {
-            arrowTile.setBackground(round(PILL, 26, PILL_LINE));
+            arrowTile.setBackground(round(PILL, 22, 0));
             arrow.setColors(MUTED, ARROW_DIM);
             arrow.setPicto(-1);
-            distView.setText("--");
-            distView.setTextColor(MUTED);
+            distView.setVisibility(View.GONE);   // no distance: the message alone, centred by the arrow tile
             instrView.setText("No navigation");
-            roadView.setText("Start directions in Google Maps. Turns appear here and on your bike.");
+            roadView.setText("Start directions in Google Maps. Turns show here and on your bike.");
             timeLeftView.setText("--");
             distLeftView.setText("--");
             etaView.setText("--");
             return;
         }
         boolean close = n.distNextM <= 100 && n.picto != TvsProtocol.P_ARRIVE && n.picto != TvsProtocol.P_STRAIGHT;
-        arrowTile.setBackground(round(close ? WARN : ACCENT, 26, 0));
+        arrowTile.setBackground(round(close ? WARN : ACCENT, 22, 0));
         arrow.setColors(ON_ACCENT, ON_ACCENT_DIM);
         arrow.setPicto(n.picto);
+        distView.setVisibility(View.VISIBLE);
         distView.setText(distance(n.distNextM, n.picto));
         distView.setTextColor(TEXT);
         instrView.setText(n.text);
@@ -754,7 +790,7 @@ public class MainActivity extends Activity {
 
     private void paintFuel(View[] segs, int bars) {
         for (int i = 0; i < segs.length; i++)
-            segs[i].setBackground(round(i < bars ? (bars <= 1 ? WARN : ACCENT) : EMPTY, segs == homeFuelSegs ? 3 : 6, 0));
+            segs[i].setBackground(round(i < bars ? (bars <= 1 ? WARN : GAUGE) : EMPTY, segs == homeFuelSegs ? 3 : 6, 0));
     }
 
     /** "150 m" / "1.8 km" with the unit smaller and grey. */
@@ -803,14 +839,14 @@ public class MainActivity extends Activity {
         liveRideRow = hbox();
         liveRideRow.setGravity(Gravity.CENTER_VERTICAL);
         liveRideRow.setPadding(dp(14), dp(12), dp(14), dp(12));
-        liveRideRow.setBackground(ripple(round(TILE, 18, ACCENT)));
+        liveRideRow.setBackground(ripple(round(TILE, 18, LINK)));
         liveRideRow.setClickable(true);
         liveRideRow.setOnClickListener(v -> { RideTracker.Ride r = BikeService.currentRide; if (r != null) openRide(r); });
-        liveRideRow.addView(iconTile(LineIcon.BIKE, 40, 12, SELECTED, ACCENT));
+        liveRideRow.addView(iconTile(LineIcon.BIKE, 40, 12, ACCENT, ON_ACCENT));
         LinearLayout liveTexts = new LinearLayout(this);
         liveTexts.setOrientation(LinearLayout.VERTICAL);
         liveTexts.setPadding(dp(12), 0, 0, 0);
-        liveRideTitle = text("", 14, ACCENT, body(600));
+        liveRideTitle = text("", 14, LINK, body(600));
         liveTexts.addView(liveRideTitle);
         liveRideSum = text("", 12, MUTED, body(400));
         liveRideSum.setPadding(0, dp(2), 0, 0);
@@ -846,7 +882,7 @@ public class MainActivity extends Activity {
         rideFilterInfo.setGravity(Gravity.CENTER_VERTICAL);
         rideFilterSum = text("", 13, TEXT2, body(500));
         rideFilterInfo.addView(rideFilterSum, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView clear = text("Clear filter", 13, ACCENT, body(600));
+        TextView clear = text("Clear filter", 13, LINK, body(600));
         clear.setPadding(dp(10), dp(8), 0, dp(8));
         clear.setClickable(true);
         clear.setOnClickListener(v -> setRideFilter(0, 0));
@@ -889,7 +925,7 @@ public class MainActivity extends Activity {
         LinearLayout t = new LinearLayout(this);
         t.setOrientation(LinearLayout.VERTICAL);
         t.setPadding(dp(16), dp(16), dp(16), dp(16));
-        t.setBackground(round(TILE, 22, TILE_LINE));
+        t.setBackground(round(TILE, 18, 0));
         t.addView(caps(label));
         TextView v = text("--", 24, TEXT, display(600));
         v.setIncludeFontPadding(false);
@@ -1010,20 +1046,24 @@ public class MainActivity extends Activity {
         for (RideTracker.Ride r : RideStore.page(this, rideFrom, until, RIDES_PER_PAGE, ridePage * RIDES_PER_PAGE)) {
             LinearLayout row = hbox();
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(14), dp(12), dp(14), dp(12));
-            row.setBackground(ripple(round(TILE, 18, TILE_LINE)));
+            row.setPadding(dp(16), dp(14), dp(12), dp(14));
+            row.setBackground(ripple(round(TILE, 18, 0)));
             row.setClickable(true);
             row.setOnClickListener(v -> openRide(r));
-            row.addView(iconTile(LineIcon.BIKE, 40, 12, SELECTED, ACCENT));
+            // When, then time and speeds; the distance large on the right.
             LinearLayout texts = new LinearLayout(this);
             texts.setOrientation(LinearLayout.VERTICAL);
-            texts.setPadding(dp(12), 0, 0, 0);
-            texts.addView(text((r.start < newYear ? whenYear : when).format(new java.util.Date(r.start)), 14, TEXT, body(600)));
-            TextView sum = text(RideTracker.summary(r), 12, MUTED, body(400));
+            texts.addView(text((r.start < newYear ? whenYear : when).format(new java.util.Date(r.start)), 16, TEXT, body(600)));
+            TextView sum = text(String.format(Locale.ROOT, "%s · avg %.0f · max %d km/h",
+                    RideTracker.duration(r.durationMs()), r.avgKmh(), r.maxKmh), 13, SUB, body(400));
             sum.setPadding(0, dp(2), 0, 0);
             texts.addView(sum);
             row.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
-            row.addView(new LineIcon(this, LineIcon.CHEVRON, FAINT), new LinearLayout.LayoutParams(dp(18), dp(18)));
+            TextView km = text("", 20, TEXT, display(600));
+            km.setText(units(12, String.format(Locale.ROOT, "%.1f", r.km()), "km"));
+            km.setPadding(dp(10), 0, dp(6), 0);
+            row.addView(km);
+            row.addView(new LineIcon(this, LineIcon.CHEVRON, MUTED), new LinearLayout.LayoutParams(dp(18), dp(18)));
             ridesBody.addView(row, marginTop(-1, -2, 8));
         }
     }
@@ -1161,7 +1201,7 @@ public class MainActivity extends Activity {
         LinearLayout t = new LinearLayout(this);
         t.setOrientation(LinearLayout.VERTICAL);
         t.setPadding(dp(16), dp(16), dp(16), dp(16));
-        t.setBackground(round(TILE, 20, TILE_LINE));
+        t.setBackground(round(TILE, 18, 0));
         t.addView(caps(label));
         TextView v = text("--", 22, TEXT, display(600));
         v.setIncludeFontPadding(false);
@@ -1177,9 +1217,7 @@ public class MainActivity extends Activity {
         for (int i = 0; i < periodTabs.size(); i++) {
             boolean on = i == period;
             TextView t = periodTabs.get(i);
-            t.setBackground(on ? round(SELECTED, 99, PILL_LINE) : null);
-            t.setTextColor(on ? ACCENT : SUB);
-            t.setTypeface(body(on ? 600 : 500));
+            paintOption(t, on);
         }
     }
 
@@ -1267,7 +1305,7 @@ public class MainActivity extends Activity {
         }
         int n = rides.size();
 
-        anHeroLabel.setText("DISTANCE · " + label);
+        anHeroLabel.setText(sentence("DISTANCE · " + label));
         anHeroKm.setText(units(22, kmText(km), "km"));
 
         if (before == null) {
@@ -1546,7 +1584,7 @@ public class MainActivity extends Activity {
                 rect.set(cx - bw / 2, bottom - hgt, cx + bw / 2, bottom);
                 path.reset();
                 path.addRoundRect(rect, radii, android.graphics.Path.Direction.CW);
-                bar.setColor(barColor(i, ACCENT));
+                bar.setColor(barColor(i, GAUGE));
                 cv.drawPath(path, bar);
             }
 
@@ -1712,7 +1750,7 @@ public class MainActivity extends Activity {
             for (int i = 0; i < 6; i++) {
                 gv[i] = e.gearMs[i] / 60_000f;
                 gt[i] = (i == 0 ? "Neutral" : ordinal(i) + " gear") + " · " + exactTime(e.gearMs[i]);
-                gc[i] = i == 0 ? FAINT : i == top ? ACCENT : withAlpha(ACCENT, 0x80);
+                gc[i] = i == 0 ? FAINT : i == top ? GAUGE : withAlpha(GAUGE, 0x80);
             }
             gears.set(gv, gl, gc, "min", gt);
             StringBuilder f = new StringBuilder(top > 0 ? "Mostly in " + ordinal(top) : "No gear data");
@@ -1733,7 +1771,7 @@ public class MainActivity extends Activity {
                 rt[i] = (i == 0 ? "Under 1,000" : i == rv.length - 1 ? i + ",000+" : i + ",000–" + i + ",999") + " rpm · "
                         + exactTime(e.rpmBandMs[i]);
                 rl[i] = i == 0 ? "0" : i + "k";
-                rc[i] = (i + 1) * 1000 > limit ? WARN : ACCENT;
+                rc[i] = (i + 1) * 1000 > limit ? WARN : GAUGE;
             }
             rpm.set(rv, rl, rc, "min", rt);
             rpmFoot.setText("Time at each RPM. Amber is above your ECO alert level ("
@@ -1898,15 +1936,15 @@ public class MainActivity extends Activity {
         private final int[] STEPS = {60, 120, 300, 600, 900, 1200, 1800, 3600, 7200, 10800, 14400, 21600, 43200};
 
         SpeedChart() {
-            line.setColor(ACCENT);
+            line.setColor(GAUGE);
             line.setStyle(Paint.Style.STROKE);
             line.setStrokeWidth(dp(2));
             line.setStrokeJoin(Paint.Join.ROUND);
             line.setStrokeCap(Paint.Cap.ROUND);
-            fill.setColor(withAlpha(ACCENT, 0x38));
+            fill.setColor(withAlpha(ACCENT, 0x30));
             grid.setColor(TILE_LINE);
             grid.setStrokeWidth(dp(1));
-            mark.setColor(ACCENT);
+            mark.setColor(GAUGE);
             txt.setColor(FAINT);
             txt.setTypeface(display(500));
             txt.setTextSize(11 * getResources().getDisplayMetrics().scaledDensity);
@@ -1997,7 +2035,7 @@ public class MainActivity extends Activity {
                 if (v[p] >= 0) {
                     mark.setColor(HERO);
                     cv.drawCircle(x, tops[p], dp(5), mark);
-                    mark.setColor(ACCENT);
+                    mark.setColor(GAUGE);
                     cv.drawCircle(x, tops[p], dp(7) / 2f, mark);
                 }
             }
@@ -2013,17 +2051,15 @@ public class MainActivity extends Activity {
     private LinearLayout rideSpeedCard;
 
     private void buildRidePage(LinearLayout root) {
-        TextView back = text("‹  Rides", 14, ACCENT, body(600));
-        back.setPadding(0, 0, 0, dp(12));
-        back.setOnClickListener(v -> showTab(TAB_RIDES));
-        root.addView(back);
+        root.addView(backButton("Back to rides", () -> showTab(TAB_RIDES)), new LinearLayout.LayoutParams(dp(44), dp(44)));
         LinearLayout top = hbox();
         top.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.VERTICAL);
-        rideWhen = text("", 13, MUTED, body(400));
+        rideWhen = text("", 14, SUB, body(400));
         head.addView(rideWhen);
-        rideKm = text("", 28, TEXT, display(600));
+        rideKm = text("", 48, TEXT, display(600));
+        rideKm.setLetterSpacing(-0.02f);
         rideKm.setPadding(0, dp(2), 0, 0);
         head.addView(rideKm);
         top.addView(head, new LinearLayout.LayoutParams(0, -2, 1));
@@ -2032,7 +2068,7 @@ public class MainActivity extends Activity {
         rideDelete.setContentDescription("Delete this ride");
         rideDelete.setVisibility(View.GONE);
         top.addView(rideDelete);
-        root.addView(top);
+        root.addView(top, marginTop(-1, -2, 16));
 
         LinearLayout r1 = hbox();
         rideTime = statTile(r1, "RIDING TIME", 0);
@@ -2073,7 +2109,7 @@ public class MainActivity extends Activity {
         java.text.SimpleDateFormat day = new java.text.SimpleDateFormat("EEE d MMM yyyy · HH:mm", Locale.ENGLISH),
                 hm = new java.text.SimpleDateFormat("HH:mm", Locale.ENGLISH);
         rideWhen.setText(day.format(new java.util.Date(r.start)) + " – " + hm.format(new java.util.Date(r.end)));
-        rideKm.setText(units(16, String.format(Locale.ROOT, "%.1f", r.km()), "km"));
+        rideKm.setText(units(20, String.format(Locale.ROOT, "%.1f", r.km()), "km"));
         rideTime.setText(units(14, idleText(r.durationMs())));
         rideMoving.setText(units(14, idleText(r.movingMs)));
         rideAvg.setText(r.avgKmh() <= 0 ? "--" : units(14, String.valueOf(Math.round(r.avgKmh())), "km/h"));
@@ -2133,7 +2169,7 @@ public class MainActivity extends Activity {
         nextCard = hbox();
         nextCard.setGravity(Gravity.CENTER_VERTICAL);
         nextCard.setPadding(dp(16), dp(14), dp(16), dp(14));
-        nextIcon = new LineIcon(this, LineIcon.CALENDAR, ACCENT);
+        nextIcon = new LineIcon(this, LineIcon.CALENDAR, LINK);
         FrameLayout ni = new FrameLayout(this);
         ni.setBackground(round(SELECTED, 12, 0));
         ni.addView(nextIcon, new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER));
@@ -2169,9 +2205,7 @@ public class MainActivity extends Activity {
         for (int i = 0; i < recTabs.size(); i++) {
             boolean on = i == k;
             TextView t = recTabs.get(i);
-            t.setBackground(on ? round(SELECTED, 99, PILL_LINE) : null);
-            t.setTextColor(on ? ACCENT : SUB);
-            t.setTypeface(body(on ? 600 : 500));
+            paintOption(t, on);
         }
         if (fuelForm == null) return;
         fuelForm.card.setVisibility(k == REC_FUEL ? View.VISIBLE : View.GONE);
@@ -2237,7 +2271,7 @@ public class MainActivity extends Activity {
                     }
                 }
                 nextCard.setBackground(round(late ? WARN_BG : HERO, 20, late ? WARN : HERO_LINE));
-                nextIcon.setColor(late ? WARN : ACCENT);
+                nextIcon.setColor(late ? WARN : LINK);
                 nextTitle.setText("Next service · " + android.text.TextUtils.join(" or ", when));
                 nextSub.setText(android.text.TextUtils.join("\n", subs));
                 nextSub.setTextColor(late ? WARN : MUTED);
@@ -2271,10 +2305,10 @@ public class MainActivity extends Activity {
         LinearLayout row = hbox();
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(14), dp(12), dp(16), dp(12));
-        row.setBackground(ripple(round(TILE, 20, editing ? ACCENT : TILE_LINE)));
+        row.setBackground(ripple(round(TILE, 18, editing ? LINK : 0)));
         row.setClickable(true);
         row.setOnClickListener(v -> open.run());
-        row.addView(iconTile(icon, 44, 14, SELECTED, ACCENT));
+        row.addView(iconTile(icon, 44, 14, SELECTED, TEXT));
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setPadding(dp(12), 0, dp(8), 0);
@@ -2285,7 +2319,7 @@ public class MainActivity extends Activity {
             texts.addView(st);
         }
         if (extra != null) {
-            TextView et = text(extra, 12, ACCENT, body(500));
+            TextView et = text(extra, 12, LINK, body(500));
             et.setPadding(0, dp(2), 0, 0);
             texts.addView(et);
         }
@@ -2322,8 +2356,9 @@ public class MainActivity extends Activity {
     private TextView formLabel(String s, boolean required) {
         TextView t = caps(s);
         if (required) {
-            SpannableString sp = new SpannableString(s + "  *");
-            sp.setSpan(new ForegroundColorSpan(BAD), s.length(), sp.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            String l = sentence(s);
+            SpannableString sp = new SpannableString(l + "  *");
+            sp.setSpan(new ForegroundColorSpan(BAD), l.length(), sp.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             t.setText(sp);
         }
         return t;
@@ -2352,7 +2387,7 @@ public class MainActivity extends Activity {
         LinearLayout box = hbox();
         box.setGravity(Gravity.CENTER_VERTICAL);
         box.setPadding(dp(16), 0, dp(14), 0);
-        box.setBackground(round(TILE, 16, PILL_LINE));
+        box.setBackground(round(TILE, 14, PILL_LINE));
         return box;
     }
 
@@ -2397,7 +2432,7 @@ public class MainActivity extends Activity {
         v.setEllipsize(android.text.TextUtils.TruncateAt.END);
         box.addView(v, new LinearLayout.LayoutParams(0, -2, 1));
         if (icon >= 0) box.addView(new LineIcon(this, icon, MUTED), new LinearLayout.LayoutParams(dp(20), dp(20)));
-        box.setBackground(ripple(round(TILE, 16, PILL_LINE)));
+        box.setBackground(ripple(round(TILE, 14, PILL_LINE)));
         box.setClickable(true);
         box.setOnClickListener(x -> { hideKeyboard(); open.run(); });
         return v;
@@ -2451,11 +2486,11 @@ public class MainActivity extends Activity {
             row.setPadding(dp(14), 0, dp(12), 0);
             row.setBackground(ripple(round(on ? SELECTED : 0, 12, 0)));
             row.setClickable(true);
-            TextView t = text(o, 16, on ? ACCENT : TEXT, body(on ? 600 : 400));
+            TextView t = text(o, 16, on ? LINK : TEXT, body(on ? 600 : 400));
             t.setSingleLine(true);
             t.setEllipsize(android.text.TextUtils.TruncateAt.END);
             row.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
-            if (on) row.addView(new LineIcon(this, LineIcon.CHECK, ACCENT), new LinearLayout.LayoutParams(dp(18), dp(18)));
+            if (on) row.addView(new LineIcon(this, LineIcon.CHECK, LINK), new LinearLayout.LayoutParams(dp(18), dp(18)));
             row.setOnClickListener(v -> { pw.dismiss(); done.picked(o); });
             list.addView(row, new LinearLayout.LayoutParams(-1, dp(48)));
         }
@@ -2464,7 +2499,7 @@ public class MainActivity extends Activity {
         other.setPadding(dp(14), 0, dp(12), 0);
         other.setBackground(ripple(round(0, 12, 0)));
         other.setClickable(true);
-        other.addView(text("Other…", 16, ACCENT, body(500)), new LinearLayout.LayoutParams(0, -2, 1));
+        other.addView(text("Other…", 16, LINK, body(500)), new LinearLayout.LayoutParams(0, -2, 1));
         other.setOnClickListener(v -> { pw.dismiss(); askText(title, "Type a name", "", done); });
         list.addView(other, new LinearLayout.LayoutParams(-1, dp(48)));
         pw.setBackgroundDrawable(round(HERO, 16, HERO_LINE));
@@ -2518,7 +2553,7 @@ public class MainActivity extends Activity {
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = text("", 16, TEXT, display(600));
         head.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView c = text("Cancel", 14, ACCENT, body(600));
+        TextView c = text("Cancel", 14, LINK, body(600));
         c.setPadding(dp(10), dp(6), 0, dp(6));
         c.setClickable(true);
         c.setOnClickListener(v -> cancel.run());
@@ -2841,10 +2876,7 @@ public class MainActivity extends Activity {
         // Live lines of this run only. Saving, sharing and deleting are in Settings > Developer options.
         LinearLayout head = hbox();
         head.setGravity(Gravity.BOTTOM);
-        TextView back = text("‹  Settings", 14, ACCENT, body(600));
-        back.setPadding(0, 0, 0, dp(12));
-        back.setOnClickListener(v -> showTab(TAB_SETTINGS));
-        root.addView(back);
+        root.addView(backButton("Back to settings", () -> showTab(TAB_SETTINGS)), new LinearLayout.LayoutParams(dp(44), dp(44)));
         head.addView(pageTitle(null, "Logs"), new LinearLayout.LayoutParams(0, -2, 1));
         TextView clear = text("Clear", 13, TEXT, body(600));
         clear.setGravity(Gravity.CENTER);
@@ -2893,8 +2925,8 @@ public class MainActivity extends Activity {
         for (int i = 0; i < filterChips.size(); i++) {
             boolean on = i == logFilter;
             TextView c = filterChips.get(i);
-            c.setBackground(ripple(on ? round(SELECTED, 99, 0) : round(0, 99, HERO_LINE)));
-            c.setTextColor(on ? ACCENT : SUB);
+            c.setBackground(ripple(on ? round(TEXT, 99, 0) : round(0, 99, PILL_LINE)));
+            c.setTextColor(on ? BG : TEXT);
             c.setTypeface(body(on ? 600 : 500));
         }
     }
@@ -2950,11 +2982,11 @@ public class MainActivity extends Activity {
         if (msg.startsWith("FROM BIKE ")) {
             rest = msg.substring(10);
             boolean nav = rest.contains("<- bike (re)started navigation mode");
-            tag = "BIKE"; tagColor = nav ? PURPLE : ACCENT; kind = 1;
+            tag = "BIKE"; tagColor = nav ? PURPLE : LINK; kind = 1;
             if (nav) rest = "Navigation mode started on the cluster";
             else restColor = MUTED;
         } else if (msg.startsWith("   = ")) {
-            tag = "BIKE"; tagColor = ACCENT; rest = msg.substring(5); kind = 1;
+            tag = "BIKE"; tagColor = LINK; rest = msg.substring(5); kind = 1;
         } else if (msg.startsWith("TO BIKE ")) {
             tag = "SENT"; tagColor = PURPLE; rest = msg.substring(8); restColor = MUTED; kind = 1;
         } else if (msg.startsWith("SEND ")) {
@@ -3019,8 +3051,8 @@ public class MainActivity extends Activity {
         LinearLayout bc = hbox();
         bc.setGravity(Gravity.CENTER_VERTICAL);
         bc.setPadding(dp(16), dp(16), dp(16), dp(16));
-        bc.setBackground(round(HERO, 24, HERO_LINE));
-        bc.addView(iconTile(LineIcon.BIKE, 52, 16, ACCENT, ON_ACCENT));
+        bc.setBackground(round(HERO, 28, HERO_LINE));
+        bc.addView(iconTile(LineIcon.BIKE, 56, 18, ACCENT, ON_ACCENT));
         LinearLayout bt = new LinearLayout(this);
         bt.setOrientation(LinearLayout.VERTICAL);
         bt.setPadding(dp(14), 0, dp(8), 0);
@@ -3034,10 +3066,10 @@ public class MainActivity extends Activity {
         bikeBtn = text("Change", 13, TEXT, body(600));
         bikeBtn.setGravity(Gravity.CENTER);
         bikeBtn.setPadding(dp(14), 0, dp(14), 0);
-        bikeBtn.setBackground(ripple(round(PILL, 99, PILL_LINE)));
+        bikeBtn.setBackground(ripple(round(PILL, 99, 0)));
         bikeBtn.setClickable(true);
         bikeBtn.setOnClickListener(v -> findBike());
-        bc.addView(bikeBtn, new LinearLayout.LayoutParams(-2, dp(38)));
+        bc.addView(bikeBtn, new LinearLayout.LayoutParams(-2, dp(44)));
         bc.setOnLongClickListener(v -> { editAddress(); return true; });
         root.addView(bc, marginTop(-1, -2, 16));
 
@@ -3124,7 +3156,7 @@ public class MainActivity extends Activity {
         head.setPadding(dp(16), dp(13), dp(16), dp(13));
         head.setBackground(ripple(round(0, 22, 0)));
         head.setClickable(true);
-        head.addView(iconTile(LineIcon.CODE, 36, 12, SELECTED, ACCENT));
+        head.addView(iconTile(LineIcon.CODE, 40, 12, SELECTED, TEXT));
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setPadding(dp(12), 0, dp(10), 0);
@@ -3260,7 +3292,7 @@ public class MainActivity extends Activity {
         backupWhere.setPadding(0, dp(2), 0, 0);
         ft.addView(backupWhere);
         file.addView(ft, new LinearLayout.LayoutParams(0, -2, 1));
-        backupPick = text("", 14, ACCENT, body(600));
+        backupPick = text("", 14, LINK, body(600));
         file.addView(backupPick);
         file.setBackground(ripple(round(0, 0, 0)));
         file.setClickable(true);
@@ -3268,7 +3300,7 @@ public class MainActivity extends Activity {
         g.addView(file);
         divider(g);
 
-        TextView now = text("Back up now", 14, ACCENT, body(600));
+        TextView now = text("Back up now", 14, LINK, body(600));
         now.setPadding(dp(16), dp(16), dp(16), dp(16));
         now.setBackground(ripple(round(0, 22, 0)));
         now.setClickable(true);
@@ -3526,7 +3558,7 @@ public class MainActivity extends Activity {
         row.setPadding(dp(16), dp(13), dp(16), dp(13));
         row.setBackground(ripple(round(0, 22, 0)));
         row.setClickable(true);
-        row.addView(iconTile(icon, 36, 12, danger ? RED_BG : SELECTED, danger ? RED_TEXT : ACCENT));
+        row.addView(iconTile(icon, 36, 12, danger ? RED_BG : SELECTED, danger ? RED_TEXT : TEXT));
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setPadding(dp(12), 0, dp(10), 0);
@@ -3555,53 +3587,132 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Dark | Light | System | Auto, with a line saying what the choice does. */
+    /** System | Light | Dark | Auto as cards with a small picture of the app in each, and a line on what it does. */
     private void buildTheme(LinearLayout g) {
         final SharedPreferences p = BikeService.prefs(this);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(16), dp(14), dp(16), dp(14));
-        LinearLayout seg = hbox();
-        seg.setPadding(dp(4), dp(4), dp(4), dp(4));
-        seg.setBackground(round(PILL, 99, 0));
-        final TextView note = text("", 12, MUTED, body(400));
-        final String[] names = {"Dark", "Light", "System", "Auto"};
+        box.setPadding(dp(12), dp(12), dp(12), dp(14));
+        LinearLayout cards = hbox();
+        final TextView note = text("", 13, SUB, body(400));
+        // Shown in this order; each is THEMES[at[i]].
+        final int[] at = {2, 1, 0, 3};
+        final String[] names = {"System", "Light", "Dark", "Auto"};
         final String[] notes = {
-                "Always dark, like the cluster at night",
-                "Always light",
-                "Follows the phone's dark mode setting",
-                "Light from 6 AM to 6 PM, dark at night, like the cluster"};
-        final List<TextView> opts = new ArrayList<>();
+                "Follows your phone's dark mode setting.",
+                "Always light.",
+                "Always dark, like the cluster at night.",
+                "Light from 6 AM to 6 PM, dark at night, like the cluster."};
+        final List<LinearLayout> opts = new ArrayList<>();
+        final List<TextView> labels = new ArrayList<>();
         final Runnable paint = () -> {
             String cur = p.getString("theme", "dark");
             for (int i = 0; i < opts.size(); i++) {
-                boolean on = THEMES[i].equals(cur);
-                opts.get(i).setBackground(on ? round(HERO, 99, HERO_LINE) : null);
-                opts.get(i).setTextColor(on ? ACCENT : SUB);
-                opts.get(i).setTypeface(body(on ? 600 : 500));
+                boolean on = THEMES[at[i]].equals(cur);
+                // Chosen: a thick cobalt ring; the others a hairline.
+                GradientDrawable ring = round(TILE, 18, 0);
+                ring.setStroke(dp(on ? 2 : 1), on ? GAUGE : PILL_LINE);
+                opts.get(i).setBackground(ripple(ring));
+                opts.get(i).setSelected(on);
+                labels.get(i).setTextColor(on ? TEXT : SUB);
+                labels.get(i).setTypeface(body(on ? 600 : 500));
                 if (on) note.setText(notes[i]);
             }
         };
         for (int i = 0; i < names.length; i++) {
-            final int idx = i;
-            TextView o = text(names[i], 13, SUB, body(500));
-            o.setGravity(Gravity.CENTER);
+            final int idx = at[i];
+            LinearLayout o = new LinearLayout(this);
+            o.setOrientation(LinearLayout.VERTICAL);
+            o.setGravity(Gravity.CENTER_HORIZONTAL);
+            o.setPadding(dp(6), dp(6), dp(6), dp(8));
             o.setClickable(true);
             o.setContentDescription(names[i] + " theme");
+            o.addView(new ThemePreview(idx), new LinearLayout.LayoutParams(-1, dp(56)));
+            TextView l = text(names[i], 13, SUB, body(500));
+            l.setPadding(0, dp(8), 0, 0);
+            l.setGravity(Gravity.CENTER_HORIZONTAL);
+            l.setSingleLine(true);
+            o.addView(l, new LinearLayout.LayoutParams(-1, -2));
             o.setOnClickListener(v -> {
                 p.edit().putString("theme", THEMES[idx]).apply();
                 BikeService.log("Theme set to " + THEMES[idx]);
                 if (wantDark() != darkNow) recreate();
                 else paint.run();
             });
-            seg.addView(o, new LinearLayout.LayoutParams(0, dp(36), 1));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+            if (i > 0) lp.setMargins(dp(8), 0, 0, 0);
+            cards.addView(o, lp);
             opts.add(o);
+            labels.add(l);
         }
         paint.run();
-        box.addView(seg);
-        note.setPadding(dp(4), dp(10), 0, 0);
+        box.addView(cards);
+        note.setPadding(dp(4), dp(12), 0, 0);
         box.addView(note);
         g.addView(box);
+    }
+
+    /**
+     * A tiny picture of the app in one theme: a page with two cards of grey lines and a cobalt dot.
+     * System is split left (light) and right (dark); Auto top (day, light) and bottom (night, dark).
+     */
+    private final class ThemePreview extends View {
+        private final int theme;   // index into THEMES
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.RectF r = new android.graphics.RectF();
+        private final android.graphics.Path clip = new android.graphics.Path();
+
+        ThemePreview(int theme) {
+            super(MainActivity.this);
+            this.theme = theme;
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight(), rad = dp(10);
+            clip.reset();
+            r.set(0, 0, w, h);
+            clip.addRoundRect(r, rad, rad, android.graphics.Path.Direction.CW);
+            c.save();
+            c.clipPath(clip);
+            String t = THEMES[theme];
+            if ("system".equals(t)) {
+                page(c, true, 0, 0, w / 2, h, w, h);
+                page(c, false, w / 2, 0, w, h, w, h);
+            } else if ("auto".equals(t)) {
+                page(c, true, 0, 0, w, h / 2, w, h);
+                page(c, false, 0, h / 2, w, h, w, h);
+            } else page(c, "light".equals(t), 0, 0, w, h, w, h);
+            c.restore();
+        }
+
+        /** The whole picture in one theme, shown only inside (l, t, rr, b). */
+        private void page(Canvas c, boolean light, float l, float t, float rr, float b, float w, float h) {
+            int bg = light ? 0xFFF2F1EE : 0xFF131416, card = light ? 0xFFFFFFFF : 0xFF1D1F23,
+                    line = light ? 0xFFD0CCC5 : 0xFF34383E, strong = light ? 0xFF9A9EA6 : 0xFF4E535B;
+            c.save();
+            c.clipRect(l, t, rr, b);
+            c.drawColor(bg);
+            float pad = dp(6), gap = dp(5), cw = (w - 2 * pad - gap) / 2, ch = h - 2 * pad, cr = dp(5);
+            for (int k = 0; k < 2; k++) {
+                float x = pad + k * (cw + gap);
+                paint.setColor(card);
+                r.set(x, pad, x + cw, pad + ch);
+                c.drawRoundRect(r, cr, cr, paint);
+                float lx = x + dp(5), ly = pad + dp(7), lh = dp(4);
+                paint.setColor(strong);
+                r.set(lx, ly, lx + cw * 0.55f, ly + lh);
+                c.drawRoundRect(r, lh / 2, lh / 2, paint);
+                paint.setColor(line);
+                r.set(lx, ly + dp(8), lx + cw * 0.75f, ly + dp(8) + lh);
+                c.drawRoundRect(r, lh / 2, lh / 2, paint);
+                r.set(lx, ly + dp(16), lx + cw * 0.4f, ly + dp(16) + lh);
+                c.drawRoundRect(r, lh / 2, lh / 2, paint);
+            }
+            paint.setColor(light ? 0xFF2F55D4 : 0xFF7C9CFF);
+            c.drawCircle(pad + cw - dp(7), pad + ch - dp(7), dp(7) / 2f, paint);
+            c.restore();
+        }
     }
 
     private void updateSettings() {
@@ -3704,7 +3815,7 @@ public class MainActivity extends Activity {
         LinearLayout row = hbox();
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(16), dp(13), dp(16), dp(13));
-        row.addView(iconTile(icon, 36, 12, SELECTED, ACCENT));
+        row.addView(iconTile(icon, 40, 12, SELECTED, TEXT));
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setPadding(dp(12), 0, dp(10), 0);
@@ -3723,7 +3834,7 @@ public class MainActivity extends Activity {
 
     private void buildFooter(LinearLayout root) {
         TextView by = text("Developed by ", 12, MUTED, body(400));
-        TextView name = text("Sameera Madushan", 12, ACCENT, body(500));
+        TextView name = text("Sameera Madushan", 12, LINK, body(500));
         name.setPaintFlags(name.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
         name.setPadding(0, dp(8), 0, dp(4));   // bigger tap target
         name.setOnClickListener(v -> {
@@ -3971,7 +4082,7 @@ public class MainActivity extends Activity {
         LinearLayout row = hbox();
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(14), dp(10), dp(14), dp(10));
-        row.setBackground(ripple(round(bike ? ACCENT_DARK : SURFACE2, 14, bike ? ACCENT : 0)));
+        row.setBackground(ripple(round(bike ? ACCENT_DARK : SURFACE2, 14, bike ? LINK : 0)));
         row.setClickable(true);
 
         LinearLayout texts = new LinearLayout(this);
@@ -3985,7 +4096,7 @@ public class MainActivity extends Activity {
 
         int rssi = r.getRssi();
         String sig = rssi >= -60 ? "Very close" : rssi >= -75 ? "Near" : "Far";
-        TextView signal = label(sig, 12, rssi >= -60 ? ACCENT : MUTED, "sans-serif-medium");
+        TextView signal = label(sig, 12, rssi >= -60 ? LINK : MUTED, "sans-serif-medium");
         row.addView(signal);
         return row;
     }
@@ -4152,19 +4263,32 @@ public class MainActivity extends Activity {
         return text(s, sp, color, tf);
     }
 
-    /** Small grey capitals above a value: "TIME LEFT", "FUEL". */
+    /** Small grey label above a value, in sentence case: caps("TIME LEFT") shows "Time left". */
     private TextView caps(String s) {
-        TextView t = text(s, 11, MUTED, body(600));
-        t.setLetterSpacing(0.12f);
-        return t;
+        return text(sentence(s), 13, MUTED, body(600));
+    }
+
+    /** Words that stay in capitals when a label is put in sentence case. */
+    private static final java.util.Set<String> KEEP_CAPS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "RPM", "ECO", "CSV", "TVS", "GPS", "ID", "B"));
+
+    /** "DISTANCE · LAST 7 DAYS" to "Distance · last 7 days"; text with small letters is left as it is. */
+    static String sentence(String s) {
+        if (s == null || !s.equals(s.toUpperCase(Locale.ROOT))) return s;
+        StringBuilder b = new StringBuilder();
+        for (String w : s.split("(?<= )|(?= )")) b.append(KEEP_CAPS.contains(w) ? w : w.toLowerCase(Locale.ROOT));
+        for (int i = 0; i < b.length(); i++) {
+            if (Character.isLetter(b.charAt(i))) { b.setCharAt(i, Character.toUpperCase(b.charAt(i))); break; }
+        }
+        return b.toString();
     }
 
     /** Grey line above a big title, as at the top of each tab. */
     private LinearLayout pageTitle(String over, String title) {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
-        if (over != null) c.addView(text(over, 13, MUTED, body(400)));
-        TextView t = text(title, 28, TEXT, display(600));
+        if (over != null) c.addView(text(over, 14, SUB, body(400)));
+        TextView t = text(title, 34, TEXT, display(700));
         t.setPadding(0, dp(2), 0, 0);
         c.addView(t);
         return c;
@@ -4180,14 +4304,14 @@ public class MainActivity extends Activity {
     private LinearLayout group(LinearLayout root) {
         LinearLayout g = new LinearLayout(this);
         g.setOrientation(LinearLayout.VERTICAL);
-        g.setBackground(round(TILE, 22, TILE_LINE));
+        g.setBackground(round(HERO, 24, HERO_LINE));
         root.addView(g, new LinearLayout.LayoutParams(-1, -2));
         return g;
     }
 
     private void divider(LinearLayout g) {
         View d = new View(this);
-        d.setBackgroundColor(TILE_LINE);
+        d.setBackgroundColor(HERO_LINE);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(1));
         lp.setMargins(dp(16), 0, dp(16), 0);
         g.addView(d, lp);
@@ -4229,10 +4353,28 @@ public class MainActivity extends Activity {
         return b;
     }
 
+    /** One option of a segmented control: the chosen one in ink (text colour) on the track, the rest grey. */
+    private void paintOption(TextView t, boolean on) {
+        t.setBackground(on ? round(TEXT, 99, 0) : null);
+        t.setTextColor(on ? BG : SUB);
+        t.setTypeface(body(on ? 600 : 500));
+    }
+
+    /** A round button with a left chevron, at the top of pages opened from a tab. */
+    private FrameLayout backButton(String description, Runnable back) {
+        FrameLayout f = new FrameLayout(this);
+        f.setBackground(ripple(round(TILE, 99, 0)));
+        f.setClickable(true);
+        f.setContentDescription(description);
+        f.setOnClickListener(v -> back.run());
+        f.addView(new LineIcon(this, LineIcon.CHEVRON_LEFT, TEXT), new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER));
+        return f;
+    }
+
     private TextView chip(String s) {
         TextView b = text(s, 13, TEXT, body(600));
         b.setGravity(Gravity.CENTER);
-        b.setBackground(ripple(round(PILL, 14, HERO_LINE)));
+        b.setBackground(ripple(round(PILL, 99, 0)));
         b.setClickable(true);
         return b;
     }
@@ -4249,7 +4391,7 @@ public class MainActivity extends Activity {
         LinearLayout row = hbox();
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(16), dp(13), dp(16), dp(13));
-        row.addView(iconTile(icon, 36, 12, SELECTED, ACCENT));
+        row.addView(iconTile(icon, 40, 12, SELECTED, TEXT));
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setPadding(dp(12), 0, dp(10), 0);
@@ -4267,7 +4409,7 @@ public class MainActivity extends Activity {
         };
         t.setOnClickListener(flip);
         row.setOnClickListener(flip);
-        row.addView(t, new LinearLayout.LayoutParams(dp(50), dp(30)));
+        row.addView(t, new LinearLayout.LayoutParams(dp(52), dp(32)));
         g.addView(row);
         return row;
     }
@@ -4301,21 +4443,21 @@ public class MainActivity extends Activity {
         };
         minus.setOnClickListener(change);
         plus.setOnClickListener(change);
-        row.addView(minus, new LinearLayout.LayoutParams(dp(36), dp(36)));
-        row.addView(value, new LinearLayout.LayoutParams(dp(88), -2));
-        row.addView(plus, new LinearLayout.LayoutParams(dp(36), dp(36)));
+        row.addView(minus, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        row.addView(value, new LinearLayout.LayoutParams(dp(92), -2));
+        row.addView(plus, new LinearLayout.LayoutParams(dp(44), dp(44)));
         g.addView(row);
     }
 
     private TextView stepButton(String s) {
-        TextView b = text(s, 18, TEXT, body(600));
+        TextView b = text(s, 18, TEXT, body(500));
         b.setGravity(Gravity.CENTER);
-        b.setBackground(ripple(round(PILL, 99, PILL_LINE)));
+        b.setBackground(ripple(round(0, 99, PILL_LINE)));
         b.setClickable(true);
         return b;
     }
 
-    /** The design's switch: a pill track with a round knob, teal when on. */
+    /** The design's switch: cobalt track with a light knob when on, an outlined track with a grey knob when off. */
     private final class Toggle extends View {
         boolean on;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -4338,12 +4480,22 @@ public class MainActivity extends Activity {
         void set(boolean v) { on = v; invalidate(); }
 
         @Override protected void onDraw(Canvas c) {
-            float w = getWidth(), hh = getHeight(), pad = dp(3), knob = hh - 2 * pad;
+            float w = getWidth(), hh = getHeight(), pad = dp(4), knob = hh - 2 * pad, sw = dp(2);
+            paint.setStyle(Paint.Style.FILL);
             paint.setColor(on ? ACCENT : TOGGLE_OFF);
             r.set(0, 0, w, hh);
             c.drawRoundRect(r, hh / 2, hh / 2, paint);
+            if (!on) {   // outline, so the off track shows on any card
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(sw);
+                paint.setColor(KNOB_OFF);
+                r.inset(sw / 2, sw / 2);
+                c.drawRoundRect(r, r.height() / 2, r.height() / 2, paint);
+                paint.setStyle(Paint.Style.FILL);
+                knob -= dp(4);
+            }
             paint.setColor(on ? ON_ACCENT : KNOB_OFF);
-            float cx = on ? w - pad - knob / 2 : pad + knob / 2;
+            float cx = on ? w - pad - knob / 2 : pad + dp(2) + knob / 2;
             c.drawCircle(cx, hh / 2, knob / 2, paint);
         }
     }
@@ -4410,7 +4562,7 @@ public class MainActivity extends Activity {
             title = text(titleText, 20, TEXT, display(600));
             head.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
             spinner = new android.widget.ProgressBar(MainActivity.this);
-            spinner.setIndeterminateTintList(ColorStateList.valueOf(ACCENT));
+            spinner.setIndeterminateTintList(ColorStateList.valueOf(LINK));
             spinner.setVisibility(View.GONE);
             head.addView(spinner, new LinearLayout.LayoutParams(dp(22), dp(22)));
             box.addView(head);
