@@ -47,7 +47,7 @@ The next turn, how far to it, and how long to go, on the bike's own screen, with
 </div>
 
 > [!WARNING]
-> **Built with AI, reviewed by a developer.** Disha was written largely with an AI coding assistant. An experienced developer designed it, reviewed the code, and tested it on a real bike.
+> Disha was written largely with an AI coding assistant. An experienced developer designed it, reviewed the code, and tested it on a real bike.
 
 ## Why Disha
 
