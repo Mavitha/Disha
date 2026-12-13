@@ -2243,7 +2243,7 @@ public class MainActivity extends Activity {
                 if (!f.paidBy.isEmpty()) parts.add(f.paidBy);
                 boolean editing = fuelForm.editing != null && fuelForm.editing.id == f.id;
                 recordRow(LineIcon.FUEL, title, android.text.TextUtils.join(" · ", parts), null,
-                        f.price > 0 ? money(f.price) : "--", editing, () -> { fuelForm.load(f); scrollRecordsTop(); });
+                        f.price > 0 ? money(f.price) : "--", editing, () -> showFuel(f, title));
             }
         } else {
             Records.Service latest = Records.latestService(this);
@@ -2293,9 +2293,38 @@ public class MainActivity extends Activity {
                 String extra = nx.isEmpty() ? null : "Next: " + android.text.TextUtils.join(" or ", nx);
                 boolean editing = serviceForm.editing != null && serviceForm.editing.id == sv.id;
                 recordRow(LineIcon.WRENCH, title, android.text.TextUtils.join(" · ", parts), extra,
-                        sv.cost > 0 ? money(sv.cost) : "--", editing, () -> { serviceForm.load(sv); scrollRecordsTop(); });
+                        sv.cost > 0 ? money(sv.cost) : "--", editing, () -> showService(sv, title));
             }
         }
+    }
+
+    /** A fill-up's details; the pencil puts it in the form above to edit (or delete) it. */
+    private void showFuel(Records.Fuel f, String when) {
+        Sheet sh = new Sheet("Fill-up", when);
+        sh.detail("Shed", f.shed);
+        sh.detail("Amount", f.litres > 0 ? num(f.litres) + " L" : "");
+        sh.detail("Price", f.price > 0 ? money(f.price) : "");
+        sh.detail("Per litre", f.price > 0 && f.litres > 0 ? money(f.price / f.litres) : "");
+        sh.detail("Paid by", f.paidBy);
+        sh.action(LineIcon.PENCIL, "Edit this fill-up", () -> { fuelForm.load(f); scrollRecordsTop(); })
+                .button("Close", 0, null).show();
+    }
+
+    /** A service's details; the pencil puts it in the form above to edit (or delete) it. */
+    private void showService(Records.Service sv, String when) {
+        java.text.SimpleDateFormat day = new java.text.SimpleDateFormat("EEE d MMM yyyy", Locale.ENGLISH);
+        List<String> next = new ArrayList<>();
+        if (sv.nextMs > 0) next.add(day.format(new java.util.Date(sv.nextMs)));
+        if (sv.nextKm > 0) next.add(String.format(Locale.ROOT, "%,d km", sv.nextKm));
+        Sheet sh = new Sheet("Service", when);
+        sh.detail("Workshop", sv.workshop);
+        sh.detail("Odometer", sv.odoKm > 0 ? String.format(Locale.ROOT, "%,d km", sv.odoKm) : "");
+        sh.detail("Cost", sv.cost > 0 ? money(sv.cost) : "");
+        sh.detail("Paid by", sv.paidBy);
+        sh.detail("Next service", android.text.TextUtils.join(" or ", next));
+        sh.detail("Notes", sv.notes);
+        sh.action(LineIcon.PENCIL, "Edit this service", () -> { serviceForm.load(sv); scrollRecordsTop(); })
+                .button("Close", 0, null).show();
     }
 
     private void emptyNote(String s) {
@@ -4714,6 +4743,41 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, dp(42));
             if (buttons.getChildCount() > 0) lp.setMargins(dp(10), 0, 0, 0);
             buttons.addView(b, lp);
+            return this;
+        }
+
+        /** A round icon button at the top right, next to the title. Closes the pop-up first. */
+        Sheet action(int icon, String description, Runnable action) {
+            FrameLayout b = new FrameLayout(MainActivity.this);
+            b.setBackground(ripple(round(PILL, 99, 0)));
+            b.setClickable(true);
+            b.setContentDescription(description);
+            b.addView(new LineIcon(MainActivity.this, icon, TEXT), new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER));
+            b.setOnClickListener(v -> { dialog.dismiss(); action.run(); });
+            LinearLayout head = (LinearLayout) title.getParent();
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(44), dp(44));
+            lp.setMargins(dp(10), 0, 0, 0);
+            head.addView(b, head.indexOfChild(spinner), lp);
+            return this;
+        }
+
+        /** One line of details: the name on the left, the value on the right. Left out when the value is empty. */
+        Sheet detail(String name, CharSequence value) {
+            if (value == null || value.length() == 0) return this;
+            LinearLayout row = hbox();
+            row.setPadding(0, dp(12), 0, dp(12));
+            if (content.getChildCount() == 0) row.setPadding(0, dp(16), 0, dp(12));
+            else {
+                View line = new View(MainActivity.this);
+                line.setBackgroundColor(HERO_LINE);
+                content.addView(line, new LinearLayout.LayoutParams(-1, dp(1)));
+            }
+            row.addView(MainActivity.this.text(name, 14, SUB, body(400)), new LinearLayout.LayoutParams(dp(110), -2));
+            TextView v = MainActivity.this.text("", 15, TEXT, body(600));
+            v.setText(value);
+            v.setGravity(Gravity.END);
+            row.addView(v, new LinearLayout.LayoutParams(0, -2, 1));
+            content.addView(row);
             return this;
         }
 
