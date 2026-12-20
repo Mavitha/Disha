@@ -453,7 +453,7 @@ public class MainActivity extends Activity {
         gearText = text("--", 40, TEXT, display(600));
         gearText.setIncludeFontPadding(false);
         gearText.setGravity(Gravity.CENTER_VERTICAL);
-        gearCol.addView(gearText, marginTop(-2, dp(48), 6));
+        gearCol.addView(gearText, marginTop(-1, dp(48), 6));
         gearNote = text("", 12, SUB, body(400));
         gearCol.addView(gearNote, marginTop(-2, -2, 4));
         dash.addView(gearCol, new LinearLayout.LayoutParams(0, -2, 1));
@@ -465,7 +465,7 @@ public class MainActivity extends Activity {
         modeText = text("--", 24, TEXT, display(700));
         modeText.setIncludeFontPadding(false);
         modeText.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        modeCol.addView(modeText, marginTop(-2, dp(48), 6));
+        modeCol.addView(modeText, marginTop(-1, dp(48), 6));
         modeNote = text("", 12, SUB, body(400));
         modeNote.setGravity(Gravity.END);
         modeCol.addView(modeNote, marginTop(-2, -2, 4));
@@ -529,11 +529,16 @@ public class MainActivity extends Activity {
         speedView = text("--", 60, TEXT, display(600));
         speedView.setIncludeFontPadding(false);
         speedView.setLetterSpacing(-0.03f);
-        c.addView(speedView);
+        // Full width, not wrapped to the text: a box still sized for one digit showed 39 as "3".
+        speedView.setGravity(Gravity.CENTER);
+        speedView.setMaxLines(1);
+        c.addView(speedView, new LinearLayout.LayoutParams(-1, -2));
         c.addView(text("km/h", 13, SUB, body(400)), marginTop(-2, -2, 2));
         speedMax = text("", 12, SUB, body(400));
-        c.addView(speedMax, marginTop(-2, -2, 4));
-        f.addView(c, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        speedMax.setGravity(Gravity.CENTER);
+        speedMax.setMaxLines(1);
+        c.addView(speedMax, marginTop(-1, -2, 4));
+        f.addView(c, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
         updateSpeed();
         return f;
     }
