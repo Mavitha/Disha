@@ -4289,7 +4289,7 @@ public class MainActivity extends Activity {
         startForegroundService(new Intent(this, BikeService.class).setAction(BikeService.ACTION_CONNECT));
     }
 
-    /** Asks Android not to pause us with the screen off (Honor/Huawei pause background apps hard). */
+    /** Asks Android not to pause us with the screen off (some phones pause background apps hard). */
     private void keepRunning() {
         try {
             startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,

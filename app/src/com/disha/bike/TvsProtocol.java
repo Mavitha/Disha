@@ -143,7 +143,7 @@ public final class TvsProtocol {
 
     /**
      * Incoming call: 0x5B 0x43 + up to 17 ASCII chars + 0xFF. The Raider shows "Calling <text>"
-     * for each one (tested 2026-11-20; TVS Connect's numbered 3-part form just flashes each part).
+     * for each one (TVS Connect's numbered 3-part form just flashes each part).
      */
     static byte[] callerFrame(String who) {
         byte[] f = new byte[20];

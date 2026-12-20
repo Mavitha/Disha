@@ -10,19 +10,19 @@ package com.disha.bike;
 public final class BikeFrames {
     private BikeFrames() {}
 
-    // Latest values checked against the Raider's cluster (2026-11-19 photos). -1 = not received yet.
+    // Latest values checked against the Raider's cluster. -1 = not received yet.
     public static volatile int fuelBars = -1;      // 0x10 byte 6, 0..5 (5 = full)
     public static volatile int avgKmL = -1;        // 0x10 byte 13, cluster "AVG MILEAGE"
     public static volatile int tripBTenths = -1;   // 0x19 bytes 8-9, cluster "TRIP B" in 0.1 km
     public static volatile int batteryTenths = -1; // 0x18 byte 11, volts x10 (fits, not yet checked)
-    // Experiment (2026-11-20 ride log): RPM matches idle, throttle blips and the gear ratios;
-    // ECO/POWER byte is named in TVS Connect's own code and flipped when the rider switched modes.
+    // RPM matches idle, throttle blips and the gear ratios; the ECO/POWER byte is named in TVS
+    // Connect's own code.
     public static volatile int rpm = -1;           // 0x10 bytes 16-17 (byte 18 is the checksum on the Raider)
     public static volatile int powerMode = -1;     // 0x10 byte 8: 0 = ECO, 1 = POWER
     static volatile int throttle = -1;      // 0x10 byte 10
     public static volatile long engineAt = 0;      // when the three above last arrived
-    // 0x11 byte 5 low nibble = the gear the cluster shows, 0 = neutral (2026-11-20 log + photos of
-    // N and 1; byte 13 bit 0 is set exactly when it is 0). High nibble is sometimes 1 or 2: unknown.
+    // 0x11 byte 5 low nibble = the gear the cluster shows, 0 = neutral (byte 13 bit 0 is
+    // set exactly when it is 0). High nibble is sometimes 1 or 2: unknown.
     public static volatile int gear = -1;
     public static volatile long updatedAt = 0;
 

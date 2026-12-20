@@ -24,7 +24,7 @@ import java.util.Locale;
  *
  * By date: "Service tomorrow" at 9 AM the day before the next service date of the most recent service.
  *
- * Uses AlarmManager (a system alarm), not a Handler delay: the Honor holds back app timers while
+ * Uses AlarmManager (a system alarm), not a Handler delay: some phones hold back app timers while
  * the screen is off. The alarm is inexact, so it may come a little after 9. Alarms are cleared when
  * the phone restarts, so this also runs after a restart or update, and whenever the app opens or a
  * service is saved; a reminder that was missed while the phone was off is shown then.

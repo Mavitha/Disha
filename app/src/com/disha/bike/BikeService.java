@@ -340,7 +340,7 @@ public class BikeService extends Service {
 
     /**
      * Bluetooth turned on (e.g. from the Quick Settings tile's prompt): connect now. The 4 s retry
-     * alone is not enough, as the Honor freezes our timers while the app is not on screen; this
+     * alone is not enough, as some phones freeze our timers while the app is not on screen; this
      * broadcast comes from the system and wakes the app.
      */
     private final android.content.BroadcastReceiver btChanged = new android.content.BroadcastReceiver() {
@@ -658,10 +658,9 @@ public class BikeService extends Service {
                     if (wasReady) failCount = FAST_TRIES; else failCount++;
                     setStatus("Disconnected (code " + st + ")" + (wantConnected ? ", retrying" : ""));
                     closeGatt();
-                    // Start that wait now, not after a timer: with the screen off, phones like Honor
-                    // freeze the app and its timers (a 4 s retry once ran 4 min late, so the bike was
-                    // ridden unconnected). The wait itself runs in Android's Bluetooth service, which
-                    // wakes the app when the bike is back.
+                    // Start that wait now, not after a timer: with the screen off, some phones
+                    // freeze the app and its timers. The wait itself runs in Android's Bluetooth
+                    // service, which wakes the app when the bike is back.
                     if (wasReady && wantConnected) connect();
                     else retryLater();
                 }
