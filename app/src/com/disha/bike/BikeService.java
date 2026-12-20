@@ -138,6 +138,7 @@ public class BikeService extends Service {
             writeLine(d, "==== Disha started " + stamp() + " ====");
             for (String l : early) writeLine(d, l);
         });
+        LinkGuard.logLastExit(c);
     }
 
     /** Developer options on and, inside them, Save logs to a file on (both are on by default). */
@@ -549,7 +550,7 @@ public class BikeService extends Service {
 
     /**
      * Brings back a bike link that died by itself: while a Google Maps trip is running ("maps"),
-     * or after a phone restart / app update ("restart").
+     * after the phone stopped the app (LinkGuard), or after a phone restart / app update ("restart").
      * Never after the user pressed Disconnect: starting directions does not connect the bike then.
      * Needs a remembered bike.
      */
@@ -966,6 +967,7 @@ public class BikeService extends Service {
     private final Runnable keepAlive = new Runnable() {
         @Override public void run() {
             if (!ready) return;
+            LinkGuard.connected(BikeService.this);
             long now = System.currentTimeMillis();
             // Only when idle, so a slow link never builds up a queue of stale updates.
             if (lastNav != null && !busy && ops.isEmpty() && now - lastSendAt >= KEEPALIVE_MS) {

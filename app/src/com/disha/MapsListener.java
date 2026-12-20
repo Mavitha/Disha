@@ -2,6 +2,7 @@ package com.disha;
 
 import com.disha.bike.BikeService;
 import com.disha.bike.CallWatcher;
+import com.disha.bike.LinkGuard;
 import com.disha.bike.TvsProtocol;
 import com.disha.maps.IconReader;
 import com.disha.maps.MapsParser;
@@ -40,6 +41,8 @@ public class MapsListener extends NotificationListenerService {
         connected = true;
         BikeService.initLog(this);
         BikeService.log("Notification reader connected");
+        // Android starts the reader again after the phone stopped the app: bring the bike link back too.
+        LinkGuard.revive(this, "reader restarted");
     }
 
     @Override

@@ -72,6 +72,11 @@
             </intent-filter>
         </receiver>
 
+        <!-- Reconnects the bike if the phone stops the app while it is connected: its alarm. -->
+        <receiver
+            android:name=".bike.LinkGuard"
+            android:exported="false" />
+
         <!-- "Service tomorrow": its alarm, and setting it again after a restart or update. -->
         <receiver
             android:name=".records.ServiceReminder"
