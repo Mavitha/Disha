@@ -19,7 +19,7 @@ public class MapsListener extends NotificationListenerService {
 
     public static volatile String lastRaw = "(no Google Maps notification yet)";
     public static volatile String lastParsed = "";
-    /** What the app screen shows: the last update sent, the road it refers to, the ETA. */
+    /** What the app screen shows while the bike is connected: the last update, the road it refers to, the ETA. */
     public static volatile TvsProtocol.Nav current;
     public static volatile String road = "", eta = "";
     /** What tapping the Maps navigation notification opens: the trip in progress. */
@@ -29,8 +29,6 @@ public class MapsListener extends NotificationListenerService {
     private static String lastKey = "";
     private static long lastSentAt = 0;
     private static String lastIcon = "";
-    /** A Google Maps trip is in progress (set by its first update, cleared when it ends). */
-    private static boolean navActive;
     private final Handler h = new Handler(Looper.getMainLooper());
     private TvsProtocol.Nav pending;
     private final Runnable flush = this::flushPending;
@@ -84,11 +82,12 @@ public class MapsListener extends NotificationListenerService {
         if (sub.isEmpty()) sub = info.isEmpty() ? summary : info;
 
         IconReader.Result icon = IconReader.read(this, n);
-        IconReader.logIfNew(icon);
+        boolean linked = BikeService.linked();
+        if (linked) IconReader.logIfNew(icon);
         String iconHash = icon == null ? "none" : icon.hash;
 
         String raw = "title=[" + title + "] text=[" + text + "] sub=[" + sub + "] big=[" + big + "]";
-        if (!raw.equals(lastRaw) || !iconHash.equals(lastIcon)) {
+        if (linked && (!raw.equals(lastRaw) || !iconHash.equals(lastIcon))) {
             lastRaw = raw;
             lastIcon = iconHash;
             BikeService.log("MAPS " + raw + " icon=" + shortHash(iconHash));
@@ -96,11 +95,8 @@ public class MapsListener extends NotificationListenerService {
 
         TvsProtocol.Nav nav = MapsParser.parse(title, text, sub, big, icon == null ? -1 : icon.picto);
         if (nav == null) return;
-        // Navigation is running: make sure the bike link is up without the user opening the app.
-        // On the first update of a trip always; later only if the link died by itself (a Disconnect
-        // pressed mid-trip is respected).
-        if (mirrorOn(this)) BikeService.autoStart(this, navActive ? "maps" : "maps-start");
-        navActive = true;
+        // Bring the bike link back if it died by itself. A bike the user disconnected stays that way.
+        if (mirrorOn(this)) BikeService.autoStart(this, "maps");
         road = text.startsWith("toward ") ? text.substring(7) : text;
         java.util.regex.Matcher em = ETA.matcher(sub);
         eta = em.find() ? em.group(1).trim() : "";
@@ -124,7 +120,6 @@ public class MapsListener extends NotificationListenerService {
         lastKey = "";
         MapsParser.reset();
         IconReader.forgetLogged();
-        navActive = false;
         current = null;
         tripIntent = null;
         road = eta = "";
@@ -143,9 +138,8 @@ public class MapsListener extends NotificationListenerService {
         lastParsed = key;
         current = nav;
         BikeService s = BikeService.instance;
-        if (!mirrorOn(this)) return;   // turns still show in the app, just not on the bike
+        if (!mirrorOn(this)) return;   // turns still show in the app while connected, just not on the bike
         if (s != null) s.sendNav(nav);
-        else BikeService.log("Parsed " + key + " (bike service not running)");
     }
 
     /** Settings > Mirror navigation: send Google Maps turns to the cluster (on by default). */

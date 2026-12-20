@@ -454,7 +454,7 @@ public class BikeService extends Service {
         } else {
             prefs(this).edit().putBoolean("autoConnect", true).apply();
             wantConnected = true;
-            // Asked to connect (button, Maps started): try fast again, not the slow standby wait.
+            // Asked to connect (button, auto-connect): try fast again, not the slow standby wait.
             failCount = 0;
             if (gatt != null && bgConnect && !ready) closeGatt();
             connect();
@@ -518,16 +518,15 @@ public class BikeService extends Service {
     private static long lastAutoStart;
 
     /**
-     * Starts the bike link without the user opening the app: when Google Maps starts a trip
-     * ("maps-start"), when a trip is running but the link died by itself ("maps"), or after a phone
-     * restart / app update ("restart"). Needs a remembered bike.
+     * Brings back a bike link that died by itself: while a Google Maps trip is running ("maps"),
+     * or after a phone restart / app update ("restart").
+     * Never after the user pressed Disconnect: starting directions does not connect the bike then.
+     * Needs a remembered bike.
      */
     public static void autoStart(Context c, String why) {
         SharedPreferences p = prefs(c);
         if (p.getString("mac", "").isEmpty()) return;
-        // "maps-start" (a new Google Maps trip) always connects; the others only if the user did not
-        // press Disconnect last time.
-        if (!"maps-start".equals(why) && !p.getBoolean("autoConnect", false)) return;
+        if (!p.getBoolean("autoConnect", false)) return;   // Disconnect was pressed, or never connected
         BikeService s = instance;
         if (s != null && s.wantConnected) return;
         long now = System.currentTimeMillis();
@@ -786,6 +785,8 @@ public class BikeService extends Service {
         }
         ready = true;
         failCount = 0;
+        // Connected mid-trip: start with the turn Maps shows now, not the next change.
+        if (lastNav == null && prefs(this).getBoolean("mirrorNav", true)) lastNav = MapsListener.current;
         setStatus("READY - connected to bike");
         h.removeCallbacks(keepAlive);
         h.postDelayed(keepAlive, KEEPALIVE_MS);
@@ -871,10 +872,7 @@ public class BikeService extends Service {
     public void sendNav(TvsProtocol.Nav nav) {
         h.post(() -> {
             lastNav = nav;
-            if (!ready) {
-                log("Not sent (bike not ready): " + nav);
-                return;
-            }
+            if (!ready) return;   // sent once the bike connects
             log("SEND " + nav);
             writeNav(nav, true);
         });
@@ -912,6 +910,12 @@ public class BikeService extends Service {
     /** Navigation ended in Google Maps: stop re-sending. */
     public void stopNav() {
         h.post(() -> { lastNav = null; lastSendAt = 0; });
+    }
+
+    /** Connected to the bike right now. */
+    public static boolean linked() {
+        BikeService s = instance;
+        return s != null && s.ready;
     }
 
     private static final long STATUS_MS = 2000;

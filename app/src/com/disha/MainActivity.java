@@ -760,14 +760,17 @@ public class MainActivity extends Activity {
     }
 
     private void updateHero() {
-        TvsProtocol.Nav n = MapsListener.current;
+        // Turns show only while the bike is connected.
+        TvsProtocol.Nav n = BikeService.linked() ? MapsListener.current : null;
         if (n == null) {
+            boolean trip = MapsListener.current != null;
             arrowTile.setBackground(round(PILL, 22, 0));
             arrow.setColors(MUTED, ARROW_DIM);
             arrow.setPicto(-1);
             distView.setVisibility(View.GONE);   // no distance: the message alone, centred by the arrow tile
-            instrView.setText("No navigation");
-            roadView.setText("Start directions in Google Maps. Turns show here and on your bike.");
+            instrView.setText(trip ? "Bike not connected" : "No navigation");
+            roadView.setText(trip ? "Turns show here once your bike is connected."
+                    : "Start directions in Google Maps. Turns show here and on your bike.");
             timeLeftView.setText("--");
             distLeftView.setText("--");
             etaView.setText("--");
