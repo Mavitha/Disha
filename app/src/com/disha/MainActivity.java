@@ -576,6 +576,7 @@ public class MainActivity extends Activity {
                 p.setColor(WARN_BG);
                 c.drawArc(r, 135 + sweep(warnAt), 270 - sweep(warnAt), false, p);
                 p.setStrokeCap(Paint.Cap.ROUND);
+                c.drawArc(r, 404.9f, 0.1f, false, p);   // the track's rounded end, amber too
             }
             if (kmh > 0) {
                 p.setColor(kmh >= warnAt ? WARN : GAUGE);
