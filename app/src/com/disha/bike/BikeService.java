@@ -139,6 +139,7 @@ public class BikeService extends Service {
             for (String l : early) writeLine(d, l);
         });
         LinkGuard.logLastExit(c);
+        BikeTile.watch(c);
     }
 
     /** Developer options on and, inside them, Save logs to a file on (both are on by default). */
@@ -542,7 +543,7 @@ public class BikeService extends Service {
         status = s;
         if (!repeat) log("STATUS " + s);
         refreshNotification();
-        BikeTile.refresh();
+        if (!repeat) BikeTile.refresh(this);
     }
 
     // ---------- auto-connect ----------

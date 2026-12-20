@@ -7,6 +7,7 @@ import android.app.PendingIntent;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothManager;
 import android.content.BroadcastReceiver;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -21,35 +22,54 @@ import android.service.quicksettings.TileService;
  * The Disha switch in the Quick Settings panel. On while the bike link is running (connected or
  * waiting for the bike); tapping it does what Connect / Disconnect do in the app. With Bluetooth
  * off it is off and says so, and tapping it asks to turn Bluetooth on.
+ *
+ * An "active" tile (see the manifest): Android does not ask it for its state when the panel opens,
+ * the app sends every change itself, also while the panel is closed.
  */
 public class BikeTile extends TileService {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    /** The tile while the panel is open, so a status change can redraw it straight away. */
+    /** The tile while Android is listening to it, so a change can redraw it straight away. */
     private static volatile BikeTile showing;
+    private static boolean watching;
 
-    /** Called when the link's status changes. */
-    static void refresh() {
-        MAIN.post(() -> { BikeTile t = showing; if (t != null) t.update(); });
+    /** Called when the link's status changes: redraws the tile, also with the panel closed. */
+    static void refresh(Context c) {
+        final Context app = c.getApplicationContext();
+        MAIN.post(() -> {
+            BikeTile t = showing;
+            if (t != null) t.update();
+            try {
+                requestListeningState(app, new ComponentName(app, BikeTile.class));   // calls onStartListening
+            } catch (Exception e) {
+                BikeService.log("Quick Settings tile not updated: " + e);
+            }
+        });
     }
 
-    /** Bluetooth switched on or off (e.g. from the same panel) while the panel is open. */
-    private final BroadcastReceiver btChanged = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) { update(); }
-    };
-    private boolean btWatching;
+    /**
+     * Once per app start: corrects a tile left over from the previous run, and keeps it right when
+     * Bluetooth is switched on or off.
+     */
+    static void watch(Context c) {
+        final Context app = c.getApplicationContext();
+        MAIN.post(() -> {
+            if (watching) return;
+            watching = true;
+            app.registerReceiver(new BroadcastReceiver() {
+                @Override public void onReceive(Context x, Intent i) { refresh(app); }
+            }, new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED));
+        });
+        refresh(app);
+    }
 
     @Override public void onStartListening() {
         showing = this;
-        if (!btWatching) {
-            registerReceiver(btChanged, new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED));
-            btWatching = true;
-        }
+        BikeService.initLog(this);
         update();
     }
 
     @Override public void onStopListening() {
         if (showing == this) showing = null;
-        if (btWatching) { unregisterReceiver(btChanged); btWatching = false; }
     }
 
     private boolean bluetoothOn() {
