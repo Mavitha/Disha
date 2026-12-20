@@ -448,9 +448,7 @@ public class BikeService extends Service {
         String a = intent == null ? ACTION_CONNECT : intent.getAction();
         if (ACTION_DISCONNECT.equals(a)) {
             prefs(this).edit().putBoolean("autoConnect", false).apply(); // user said stop: no auto-start after restart
-            disconnect();
-            stopForeground(STOP_FOREGROUND_REMOVE);
-            stopSelf();
+            shutDown();
         } else {
             prefs(this).edit().putBoolean("autoConnect", true).apply();
             wantConnected = true;
@@ -464,6 +462,7 @@ public class BikeService extends Service {
 
     @Override
     public void onDestroy() {
+        foreground = false;
         unregisterReceiver(btChanged);
         h.removeCallbacks(rideTick);
         // Keep the ride in progress: the next start carries on with it, or ends it if it is over.
@@ -476,25 +475,55 @@ public class BikeService extends Service {
         super.onDestroy();
     }
 
+    private void shutDown() {
+        foreground = false;
+        disconnect();
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        stopSelf();
+    }
+
+    /** The notification is up; off before it is removed, so a late status change cannot bring it back. */
+    private boolean foreground;
+    private String noteText;
+
+    /** What the notification says: the real state of the link. */
+    private String notificationText() {
+        if (ready) return lastNav != null ? "Sending Google Maps directions to the bike" : "Connected to the bike";
+        if (status.equals("Bluetooth is off")) return "Bluetooth is off";
+        return status.startsWith("Waiting for the bike") ? "Waiting for the bike" : "Looking for the bike";
+    }
+
+    private void refreshNotification() {
+        if (!foreground || notificationText().equals(noteText)) return;
+        getSystemService(NotificationManager.class).notify(1, notification());
+    }
+
     private void goForeground() {
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel("bike", "Bike connection",
                 NotificationManager.IMPORTANCE_LOW));
-        PendingIntent pi = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class),
-                PendingIntent.FLAG_IMMUTABLE);
-        Notification n = new Notification.Builder(this, "bike")
-                .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
-                .setContentTitle("Disha")
-                .setContentText("Sending Google Maps directions to the bike")
-                .setContentIntent(pi)
-                .setOngoing(true)
-                .addAction(disconnectAction())
-                .build();
+        Notification n = notification();
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
         } else {
             startForeground(1, n);
         }
+        foreground = true;
+    }
+
+    private Notification notification() {
+        noteText = notificationText();
+        PendingIntent pi = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class),
+                PendingIntent.FLAG_IMMUTABLE);
+        return new Notification.Builder(this, "bike")
+                .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
+                .setContentTitle("Disha")
+                .setContentText(noteText)
+                .setContentIntent(pi)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .addAction(disconnectAction())
+                .build();
     }
 
     /** The notification's Disconnect button: the same as Disconnect in the app (stops the service). */
@@ -511,6 +540,7 @@ public class BikeService extends Service {
         boolean repeat = s.equals(status) && s.equals("Bluetooth is off");   // retried every few s: log once
         status = s;
         if (!repeat) log("STATUS " + s);
+        refreshNotification();
         BikeTile.refresh();
     }
 
@@ -873,6 +903,7 @@ public class BikeService extends Service {
         h.post(() -> {
             lastNav = nav;
             if (!ready) return;   // sent once the bike connects
+            refreshNotification();
             log("SEND " + nav);
             writeNav(nav, true);
         });
@@ -909,7 +940,7 @@ public class BikeService extends Service {
 
     /** Navigation ended in Google Maps: stop re-sending. */
     public void stopNav() {
-        h.post(() -> { lastNav = null; lastSendAt = 0; });
+        h.post(() -> { lastNav = null; lastSendAt = 0; refreshNotification(); });
     }
 
     /** Connected to the bike right now. */
